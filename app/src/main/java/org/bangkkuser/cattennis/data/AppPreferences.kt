@@ -30,17 +30,17 @@ class AppPreferences(context: Context) {
     var scenarioOverride by mutableStateOf(loadScenarioOverride())
         private set
 
-    fun setSoundEnabled(value: Boolean) {
+    fun updateSoundEnabled(value: Boolean) {
         soundEnabled = value
         prefs.edit().putBoolean(KEY_SOUND, value).apply()
     }
 
-    fun setHapticsEnabled(value: Boolean) {
+    fun updateHapticsEnabled(value: Boolean) {
         hapticsEnabled = value
         prefs.edit().putBoolean(KEY_HAPTICS, value).apply()
     }
 
-    fun setScenarioOverride(value: ScenarioId?) {
+    fun updateScenarioOverride(value: ScenarioId?) {
         scenarioOverride = value
         prefs.edit().putString(KEY_SCENARIO, value?.name.orEmpty()).apply()
     }

@@ -66,7 +66,7 @@ fun ScenariosScreen(
                         selected = prefs.scenarioOverride == null,
                         onClick = {
                             click()
-                            prefs.setScenarioOverride(null)
+                            prefs.updateScenarioOverride(null)
                         },
                     )
                 }
@@ -78,7 +78,7 @@ fun ScenariosScreen(
                         selected = prefs.scenarioOverride == scenario,
                         onClick = {
                             click()
-                            prefs.setScenarioOverride(scenario)
+                            prefs.updateScenarioOverride(scenario)
                         },
                     )
                 }

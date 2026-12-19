@@ -85,7 +85,7 @@ fun SettingsScreen(
                     description = stringResource(R.string.settings_sound_desc),
                     checked = prefs.soundEnabled,
                     onCheckedChange = { value ->
-                        prefs.setSoundEnabled(value)
+                        prefs.updateSoundEnabled(value)
                         if (value) sound.play(SoundEvent.CLICK, enabled = true)
                     },
                 )
@@ -96,7 +96,7 @@ fun SettingsScreen(
                     description = stringResource(R.string.settings_haptics_desc),
                     checked = prefs.hapticsEnabled,
                     onCheckedChange = { value ->
-                        prefs.setHapticsEnabled(value)
+                        prefs.updateHapticsEnabled(value)
                         if (value) {
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         }
