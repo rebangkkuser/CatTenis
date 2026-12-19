@@ -127,4 +127,16 @@
     <string name="cd_pause">Pausar partida</string>
     <string name="cd_back">Voltar</string>
     <string name="cd_open_github">Abrir perfil no GitHub</string>
+    <string name="home_demo">Partida de exemplo</string>
+    <string name="home_rackets">Raquetes</string>
+    <string name="rackets_title">Raquetes</string>
+    <string name="rackets_subtitle">Escolhe o estilo da tua raquete</string>
+    <string name="racket_classic_name">Clássica</string>
+    <string name="racket_lime_name">Lima</string>
+    <string name="racket_sunset_name">Pôr do Sol</string>
+    <string name="racket_candy_name">Rosa</string>
+    <string name="racket_royal_name">Real</string>
+    <string name="racket_gold_name">Dourada</string>
+    <string name="game_demo_title">Partida de exemplo</string>
+    <string name="game_demo_hint">Arrasta na metade de cima para moveres a raquete do gato · metade de baixo para a tua</string>
 </resources>

@@ -19,6 +19,7 @@ const val RACKET_H = 255f
 const val RACKET_HEAD_OFFSET = 58f
 const val RACKET_HIT_RADIUS = 95f
 const val CAT_Y = 260f
+const val CAT_RACKET_Y = 420f
 const val CAT_BASE_SIZE = 220f
 const val CAT_HIT_RADIUS = 95f
 const val MAX_BALL_SPEED_MULTIPLIER = 1.6f
@@ -57,6 +58,18 @@ enum class ScenarioId(
 
 enum class CatAccessory { NONE, BOW, STRIPES, SHADES, CROWN }
 
+enum class RacketSkin(
+    @StringRes val nameRes: Int,
+    val fileName: String,
+) {
+    CLASSIC(R.string.racket_classic_name, "racket_classic.png"),
+    LIME(R.string.racket_lime_name, "racket_lime.png"),
+    SUNSET(R.string.racket_sunset_name, "racket_sunset.png"),
+    CANDY(R.string.racket_candy_name, "racket_candy.png"),
+    ROYAL(R.string.racket_royal_name, "racket_royal.png"),
+    GOLD(R.string.racket_gold_name, "racket_gold.png"),
+}
+
 data class CatStats(
     val speed: Float,
     val precision: Float,
@@ -70,6 +83,7 @@ data class Cat(
     val tint: Color?,
     val accessory: CatAccessory,
     val stats: CatStats,
+    val racketSkin: RacketSkin = RacketSkin.CLASSIC,
     val boss: Boolean = false,
 )
 
@@ -81,6 +95,7 @@ object Cats {
         tint = null,
         accessory = CatAccessory.NONE,
         stats = CatStats(speed = 1.0f, precision = 0.85f, size = 1.0f),
+        racketSkin = RacketSkin.CLASSIC,
     )
     val mimi = Cat(
         id = "mimi",
@@ -89,6 +104,7 @@ object Cats {
         tint = Color(0xFFFFA8C8),
         accessory = CatAccessory.BOW,
         stats = CatStats(speed = 1.25f, precision = 0.65f, size = 0.88f),
+        racketSkin = RacketSkin.CANDY,
     )
     val tigrao = Cat(
         id = "tigrao",
@@ -97,6 +113,7 @@ object Cats {
         tint = Color(0xFFFFB067),
         accessory = CatAccessory.STRIPES,
         stats = CatStats(speed = 0.82f, precision = 0.95f, size = 1.22f),
+        racketSkin = RacketSkin.SUNSET,
     )
     val luna = Cat(
         id = "luna",
@@ -105,6 +122,7 @@ object Cats {
         tint = Color(0xFF9DB7FF),
         accessory = CatAccessory.SHADES,
         stats = CatStats(speed = 1.12f, precision = 1.15f, size = 0.86f),
+        racketSkin = RacketSkin.ROYAL,
     )
     val rei = Cat(
         id = "rei",
@@ -113,6 +131,7 @@ object Cats {
         tint = Color(0xFFFFD45C),
         accessory = CatAccessory.CROWN,
         stats = CatStats(speed = 1.2f, precision = 1.2f, size = 1.05f),
+        racketSkin = RacketSkin.GOLD,
         boss = true,
     )
 
@@ -230,9 +249,15 @@ data class MatchConfig(
     val ballSpeed: Float,
     val catSpeed: Float,
     val catError: Float,
+    val playerRacketSkin: RacketSkin = RacketSkin.CLASSIC,
+    val manualCat: Boolean = false,
+    val demo: Boolean = false,
 )
 
-fun Level.toMatchConfig(scenarioOverride: ScenarioId?): MatchConfig = MatchConfig(
+fun Level.toMatchConfig(
+    scenarioOverride: ScenarioId?,
+    racketSkin: RacketSkin = RacketSkin.CLASSIC,
+): MatchConfig = MatchConfig(
     levelIndex = index,
     cat = cat,
     scenario = scenarioOverride ?: scenario,
@@ -240,9 +265,13 @@ fun Level.toMatchConfig(scenarioOverride: ScenarioId?): MatchConfig = MatchConfi
     ballSpeed = ballSpeed,
     catSpeed = catSpeed,
     catError = catError,
+    playerRacketSkin = racketSkin,
 )
 
-fun Cat.toFriendlyMatchConfig(scenarioOverride: ScenarioId?): MatchConfig {
+fun Cat.toFriendlyMatchConfig(
+    scenarioOverride: ScenarioId?,
+    racketSkin: RacketSkin = RacketSkin.CLASSIC,
+): MatchConfig {
     val difficulty = when (id) {
         "mimi" -> 1.05f
         "tigrao" -> 0.95f
@@ -265,7 +294,24 @@ fun Cat.toFriendlyMatchConfig(scenarioOverride: ScenarioId?): MatchConfig {
         ballSpeed = 1000f * difficulty,
         catSpeed = 720f * difficulty,
         catError = 0.27f,
+        playerRacketSkin = racketSkin,
     )
 }
+
+fun demoMatchConfig(
+    scenarioOverride: ScenarioId?,
+    racketSkin: RacketSkin,
+): MatchConfig = MatchConfig(
+    levelIndex = null,
+    cat = Cats.mimi,
+    scenario = scenarioOverride ?: ScenarioId.HARD,
+    targetPoints = 5,
+    ballSpeed = 880f,
+    catSpeed = 2200f,
+    catError = 0f,
+    playerRacketSkin = racketSkin,
+    manualCat = true,
+    demo = true,
+)
 
 fun Cat.isBossLocked(unlockedIndex: Int): Boolean = boss && unlockedIndex < 7

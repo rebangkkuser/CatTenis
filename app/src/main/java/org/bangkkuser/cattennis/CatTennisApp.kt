@@ -15,6 +15,7 @@ import org.bangkkuser.cattennis.game.Cat
 import org.bangkkuser.cattennis.game.Level
 import org.bangkkuser.cattennis.game.Levels
 import org.bangkkuser.cattennis.game.MatchConfig
+import org.bangkkuser.cattennis.game.demoMatchConfig
 import org.bangkkuser.cattennis.game.toFriendlyMatchConfig
 import org.bangkkuser.cattennis.game.toMatchConfig
 import org.bangkkuser.cattennis.ui.LocalGameAssets
@@ -25,6 +26,7 @@ import org.bangkkuser.cattennis.ui.screens.CatsScreen
 import org.bangkkuser.cattennis.ui.screens.GameScreen
 import org.bangkkuser.cattennis.ui.screens.HomeScreen
 import org.bangkkuser.cattennis.ui.screens.LevelsScreen
+import org.bangkkuser.cattennis.ui.screens.RacketsScreen
 import org.bangkkuser.cattennis.ui.screens.ScenariosScreen
 import org.bangkkuser.cattennis.ui.screens.SettingsScreen
 
@@ -33,6 +35,7 @@ private sealed interface AppScreen {
     data object Levels : AppScreen
     data object Cats : AppScreen
     data object Scenarios : AppScreen
+    data object Rackets : AppScreen
     data object Settings : AppScreen
     data object About : AppScreen
     data class Game(val config: MatchConfig, val returnTo: AppScreen) : AppScreen
@@ -67,15 +70,22 @@ fun CatTennisApp(assets: GameAssets) {
                 onContinue = {
                     val level = Levels.all[prefs.unlockedIndex.coerceIn(0, Levels.lastIndex)]
                     screen = AppScreen.Game(
-                        config = level.toMatchConfig(prefs.scenarioOverride),
+                        config = level.toMatchConfig(prefs.scenarioOverride, prefs.racketSkin),
                         returnTo = AppScreen.Home,
                     )
                 },
                 onOpenLevels = { screen = AppScreen.Levels },
                 onOpenCats = { screen = AppScreen.Cats },
                 onOpenScenarios = { screen = AppScreen.Scenarios },
+                onOpenRackets = { screen = AppScreen.Rackets },
                 onOpenSettings = { screen = AppScreen.Settings },
                 onOpenAbout = { screen = AppScreen.About },
+                onOpenDemo = {
+                    screen = AppScreen.Game(
+                        config = demoMatchConfig(prefs.scenarioOverride, prefs.racketSkin),
+                        returnTo = AppScreen.Home,
+                    )
+                },
             )
 
             AppScreen.Levels -> LevelsScreen(
@@ -83,7 +93,7 @@ fun CatTennisApp(assets: GameAssets) {
                 onBack = { screen = AppScreen.Home },
                 onPlayLevel = { level: Level ->
                     screen = AppScreen.Game(
-                        config = level.toMatchConfig(prefs.scenarioOverride),
+                        config = level.toMatchConfig(prefs.scenarioOverride, prefs.racketSkin),
                         returnTo = AppScreen.Levels,
                     )
                 },
@@ -94,13 +104,18 @@ fun CatTennisApp(assets: GameAssets) {
                 onBack = { screen = AppScreen.Home },
                 onChallenge = { cat: Cat ->
                     screen = AppScreen.Game(
-                        config = cat.toFriendlyMatchConfig(prefs.scenarioOverride),
+                        config = cat.toFriendlyMatchConfig(prefs.scenarioOverride, prefs.racketSkin),
                         returnTo = AppScreen.Cats,
                     )
                 },
             )
 
             AppScreen.Scenarios -> ScenariosScreen(
+                prefs = prefs,
+                onBack = { screen = AppScreen.Home },
+            )
+
+            AppScreen.Rackets -> RacketsScreen(
                 prefs = prefs,
                 onBack = { screen = AppScreen.Home },
             )
@@ -122,7 +137,7 @@ fun CatTennisApp(assets: GameAssets) {
                 val onNextLevel: (() -> Unit)? = nextLevel?.let { next ->
                     {
                         screen = AppScreen.Game(
-                            config = next.toMatchConfig(prefs.scenarioOverride),
+                            config = next.toMatchConfig(prefs.scenarioOverride, prefs.racketSkin),
                             returnTo = current.returnTo,
                         )
                     }

@@ -54,6 +54,7 @@ private fun DrawScope.drawWorld(engine: GameEngine, assets: GameAssets) {
         drawTrail(engine, scenario)
         drawShadows(engine)
         drawCat(engine, assets)
+        drawCatRacket(engine, assets)
         drawRacket(engine, assets)
         drawBall(engine, assets, scenario)
         drawParticles(engine)
@@ -256,8 +257,13 @@ private fun DrawScope.drawShadows(engine: GameEngine) {
     val catSize = CAT_BASE_SIZE * engine.config.cat.stats.size
     drawOval(
         color = Color.Black.copy(alpha = 0.22f),
-        topLeft = Offset(engine.catX - catSize * 0.48f, CAT_Y + catSize * 0.32f),
+        topLeft = Offset(engine.catX - catSize * 0.48f, engine.catY + catSize * 0.32f),
         size = Size(catSize * 0.96f, catSize * 0.3f),
+    )
+    drawOval(
+        color = Color.Black.copy(alpha = 0.18f),
+        topLeft = Offset(engine.catX - RACKET_W * 0.4f, engine.catRacketY + 70f),
+        size = Size(RACKET_W * 0.8f, 36f),
     )
     drawOval(
         color = Color.Black.copy(alpha = 0.2f),
@@ -280,7 +286,7 @@ private fun DrawScope.drawCat(engine: GameEngine, assets: GameAssets) {
     val cat = engine.config.cat
     val size = CAT_BASE_SIZE * cat.stats.size
     val cx = engine.catX
-    val cy = CAT_Y
+    val cy = engine.catY
     val flash = (engine.catHitFlash / 0.25f).coerceIn(0f, 1f)
     val squash = 1f + flash * 0.07f
 
@@ -406,9 +412,47 @@ private fun DrawScope.drawCatAccessory(
     }
 }
 
+private fun DrawScope.drawCatRacket(engine: GameEngine, assets: GameAssets) {
+    val cx = engine.catX
+    val cy = engine.catRacketY
+    val image = assets.racket(engine.config.cat.racketSkin)
+    val flash = (engine.catRacketHitFlash / 0.25f).coerceIn(0f, 1f)
+    val scaleX = 1f + flash * 0.04f
+    val scaleY = 1f - flash * 0.04f
+
+    withTransform({
+        translate(cx, cy)
+        rotate(engine.catTilt, pivot = Offset.Zero)
+        scale(scaleX, -scaleY, pivot = Offset.Zero)
+        translate(-cx, -cy)
+    }) {
+        drawImage(
+            image = image,
+            srcOffset = IntOffset.Zero,
+            srcSize = IntSize(image.width, image.height),
+            dstOffset = IntOffset(
+                (cx - RACKET_W / 2f).roundToInt(),
+                (cy - RACKET_H / 2f).roundToInt(),
+            ),
+            dstSize = IntSize(RACKET_W.roundToInt(), RACKET_H.roundToInt()),
+            filterQuality = FilterQuality.Medium,
+        )
+    }
+
+    if (flash > 0f) {
+        drawCircle(
+            color = Color(0xFFFFF59D).copy(alpha = flash * 0.55f),
+            radius = RACKET_HIT_RADIUS * engine.config.cat.stats.size,
+            center = Offset(cx, cy + RACKET_HEAD_OFFSET),
+            style = Stroke(width = 6f),
+        )
+    }
+}
+
 private fun DrawScope.drawRacket(engine: GameEngine, assets: GameAssets) {
     val cx = engine.racketX
     val cy = engine.racketY
+    val image = assets.racket(engine.config.playerRacketSkin)
     val flash = (engine.racketHitFlash / 0.25f).coerceIn(0f, 1f)
     val scaleX = 1f + flash * 0.04f
     val scaleY = 1f - flash * 0.04f
@@ -420,9 +464,9 @@ private fun DrawScope.drawRacket(engine: GameEngine, assets: GameAssets) {
         translate(-cx, -cy)
     }) {
         drawImage(
-            image = assets.racket,
+            image = image,
             srcOffset = IntOffset.Zero,
-            srcSize = IntSize(assets.racket.width, assets.racket.height),
+            srcSize = IntSize(image.width, image.height),
             dstOffset = IntOffset(
                 (cx - RACKET_W / 2f).roundToInt(),
                 (cy - RACKET_H / 2f).roundToInt(),

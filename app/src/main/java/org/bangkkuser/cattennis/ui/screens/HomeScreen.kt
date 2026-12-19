@@ -22,7 +22,9 @@ import androidx.compose.material.icons.rounded.Landscape
 import androidx.compose.material.icons.rounded.List
 import androidx.compose.material.icons.rounded.Pets
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.SportsTennis
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
@@ -44,6 +46,7 @@ import org.bangkkuser.cattennis.R
 import org.bangkkuser.cattennis.data.AppPreferences
 import org.bangkkuser.cattennis.game.Cat
 import org.bangkkuser.cattennis.game.Levels
+import org.bangkkuser.cattennis.game.RacketSkin
 import org.bangkkuser.cattennis.game.ScenarioId
 import org.bangkkuser.cattennis.ui.LocalGameAssets
 import org.bangkkuser.cattennis.ui.components.CatImage
@@ -57,8 +60,10 @@ fun HomeScreen(
     onOpenLevels: () -> Unit,
     onOpenCats: () -> Unit,
     onOpenScenarios: () -> Unit,
+    onOpenRackets: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenAbout: () -> Unit,
+    onOpenDemo: () -> Unit,
 ) {
     val click = rememberClick()
     val featuredLevel = Levels.all[prefs.unlockedIndex.coerceIn(0, Levels.lastIndex)]
@@ -93,7 +98,7 @@ fun HomeScreen(
             }
 
             Spacer(Modifier.height(18.dp))
-            HeroCard(cat = featuredCat, scenario = featuredScenario)
+            HeroCard(cat = featuredCat, scenario = featuredScenario, racketSkin = prefs.racketSkin)
             Spacer(Modifier.height(16.dp))
 
             Button(
@@ -129,6 +134,13 @@ fun HomeScreen(
                 modifier = Modifier.padding(start = 4.dp),
             )
 
+            Spacer(Modifier.height(14.dp))
+            MenuCard(
+                title = stringResource(R.string.home_demo),
+                icon = Icons.Rounded.PlayCircle,
+                onClick = onOpenDemo,
+                modifier = Modifier.fillMaxWidth(),
+            )
             Spacer(Modifier.height(18.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -159,19 +171,30 @@ fun HomeScreen(
                     modifier = Modifier.weight(1f),
                 )
                 MenuCard(
+                    title = stringResource(R.string.home_rackets),
+                    icon = Icons.Rounded.SportsTennis,
+                    onClick = onOpenRackets,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                MenuCard(
                     title = stringResource(R.string.home_settings),
                     icon = Icons.Rounded.Settings,
                     onClick = onOpenSettings,
                     modifier = Modifier.weight(1f),
                 )
+                MenuCard(
+                    title = stringResource(R.string.home_about),
+                    icon = Icons.Rounded.Info,
+                    onClick = onOpenAbout,
+                    modifier = Modifier.weight(1f),
+                )
             }
-            Spacer(Modifier.height(12.dp))
-            MenuCard(
-                title = stringResource(R.string.home_about),
-                icon = Icons.Rounded.Info,
-                onClick = onOpenAbout,
-                modifier = Modifier.fillMaxWidth(),
-            )
             Spacer(Modifier.height(20.dp))
             Text(
                 text = "${stringResource(R.string.about_created_by)} rebangkkuser",
@@ -185,8 +208,9 @@ fun HomeScreen(
 }
 
 @Composable
-private fun HeroCard(cat: Cat, scenario: ScenarioId) {
+private fun HeroCard(cat: Cat, scenario: ScenarioId, racketSkin: RacketSkin) {
     val assets = LocalGameAssets.current
+    val racket = assets.racket(racketSkin)
     ElevatedCard(
         modifier = Modifier
             .fillMaxWidth()
@@ -213,7 +237,7 @@ private fun HeroCard(cat: Cat, scenario: ScenarioId) {
                     .size(168.dp),
             )
             Image(
-                bitmap = assets.racket,
+                bitmap = racket,
                 contentDescription = stringResource(R.string.cd_racket),
                 modifier = Modifier
                     .align(Alignment.BottomStart)

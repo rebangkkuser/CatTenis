@@ -145,15 +145,18 @@ fun GameScreen(
                     awaitPointerEventScope {
                         while (true) {
                             val event = awaitPointerEvent()
-                            val change = event.changes.firstOrNull { it.pressed } ?: continue
                             val scale = min(size.width / WORLD_W, size.height / WORLD_H)
                             val offsetX = (size.width - WORLD_W * scale) / 2f
                             val offsetY = (size.height - WORLD_H * scale) / 2f
-                            engine.movePlayerTarget(
-                                worldX = (change.position.x - offsetX) / scale,
-                                worldY = (change.position.y - offsetY) / scale,
-                            )
-                            change.consume()
+                            for (change in event.changes) {
+                                if (change.pressed) {
+                                    engine.onPointer(
+                                        worldX = (change.position.x - offsetX) / scale,
+                                        worldY = (change.position.y - offsetY) / scale,
+                                    )
+                                    change.consume()
+                                }
+                            }
                         }
                     }
                 },
@@ -283,11 +286,13 @@ private fun BoxScope.GameHud(
             }
         }
 
-        val matchTitle = if (config.levelIndex != null) {
-            val level = Levels.all.getOrNull(config.levelIndex)
-            if (level != null) stringResource(level.nameRes) else stringResource(R.string.game_friendly_title)
-        } else {
-            stringResource(R.string.game_friendly_title)
+        val matchTitle = when {
+            config.demo -> stringResource(R.string.game_demo_title)
+            config.levelIndex != null -> {
+                val level = Levels.all.getOrNull(config.levelIndex)
+                if (level != null) stringResource(level.nameRes) else stringResource(R.string.game_friendly_title)
+            }
+            else -> stringResource(R.string.game_friendly_title)
         }
         val catName = stringResource(config.cat.nameRes)
         Surface(
@@ -375,14 +380,17 @@ private fun BoxScope.GameHud(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .systemBarsPadding()
-                    .padding(bottom = 24.dp),
+                    .padding(horizontal = 20.dp, vertical = 24.dp),
                 shape = RoundedCornerShape(18.dp),
                 color = Color.Black.copy(alpha = 0.36f),
             ) {
                 Text(
-                    text = stringResource(R.string.game_drag_hint),
+                    text = stringResource(
+                        if (config.demo) R.string.game_demo_hint else R.string.game_drag_hint,
+                    ),
                     style = MaterialTheme.typography.labelLarge,
                     color = Color.White,
+                    textAlign = TextAlign.Center,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                 )
             }

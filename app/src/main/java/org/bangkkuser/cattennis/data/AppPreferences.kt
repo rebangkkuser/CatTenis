@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import org.bangkkuser.cattennis.game.Levels
+import org.bangkkuser.cattennis.game.RacketSkin
 import org.bangkkuser.cattennis.game.ScenarioId
 
 @Stable
@@ -30,6 +31,9 @@ class AppPreferences(context: Context) {
     var scenarioOverride by mutableStateOf(loadScenarioOverride())
         private set
 
+    var racketSkin by mutableStateOf(loadRacketSkin())
+        private set
+
     fun updateSoundEnabled(value: Boolean) {
         soundEnabled = value
         prefs.edit().putBoolean(KEY_SOUND, value).apply()
@@ -43,6 +47,11 @@ class AppPreferences(context: Context) {
     fun updateScenarioOverride(value: ScenarioId?) {
         scenarioOverride = value
         prefs.edit().putString(KEY_SCENARIO, value?.name.orEmpty()).apply()
+    }
+
+    fun updateRacketSkin(value: RacketSkin) {
+        racketSkin = value
+        prefs.edit().putString(KEY_RACKET, value.name).apply()
     }
 
     fun isLevelUnlocked(index: Int): Boolean = index <= unlockedIndex
@@ -80,11 +89,17 @@ class AppPreferences(context: Context) {
         return ScenarioId.entries.firstOrNull { it.name == raw }
     }
 
+    private fun loadRacketSkin(): RacketSkin {
+        val raw = prefs.getString(KEY_RACKET, null) ?: return RacketSkin.CLASSIC
+        return RacketSkin.entries.firstOrNull { it.name == raw } ?: RacketSkin.CLASSIC
+    }
+
     private companion object {
         const val KEY_SOUND = "sound_enabled"
         const val KEY_HAPTICS = "haptics_enabled"
         const val KEY_UNLOCKED = "unlocked_index"
         const val KEY_WON = "won_levels"
         const val KEY_SCENARIO = "scenario_override"
+        const val KEY_RACKET = "racket_skin"
     }
 }

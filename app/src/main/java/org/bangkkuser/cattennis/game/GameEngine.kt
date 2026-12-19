@@ -69,11 +69,14 @@ class GameEngine(
     var racketTilt = 0f
 
     var catX = WORLD_W / 2f
+    var catY = CAT_Y
+    var catRacketY = CAT_RACKET_Y
     var catVx = 0f
     var catTilt = 0f
 
     var racketHitFlash = 0f
     var catHitFlash = 0f
+    var catRacketHitFlash = 0f
     var shakeTime = 0f
     var shakeStrength = 0f
 
@@ -92,6 +95,7 @@ class GameEngine(
     private var meowCooldown = 0f
     private var catReactionTimer = 0f
     private var catTargetX = WORLD_W / 2f
+    private var targetCatRacketY = CAT_RACKET_Y
 
     fun update(dt: Float) {
         val step = dt.coerceIn(0f, 0.05f)
@@ -100,6 +104,7 @@ class GameEngine(
         time += step
         racketHitFlash = (racketHitFlash - step).coerceAtLeast(0f)
         catHitFlash = (catHitFlash - step).coerceAtLeast(0f)
+        catRacketHitFlash = (catRacketHitFlash - step).coerceAtLeast(0f)
         hitCooldown = (hitCooldown - step).coerceAtLeast(0f)
         bounceCooldown = (bounceCooldown - step).coerceAtLeast(0f)
         meowCooldown = (meowCooldown - step).coerceAtLeast(0f)
@@ -140,6 +145,24 @@ class GameEngine(
             COURT_RIGHT - RACKET_W * 0.5f - 5f,
         )
         targetRacketY = worldY.coerceIn(NET_Y + 160f, COURT_BOTTOM - 60f)
+    }
+
+    fun onPointer(worldX: Float, worldY: Float) {
+        if (config.manualCat && worldY < NET_Y) {
+            moveCatTarget(worldX, worldY)
+        } else {
+            movePlayerTarget(worldX, worldY)
+        }
+    }
+
+    private fun moveCatTarget(worldX: Float, worldY: Float) {
+        if (uiState.phase == MatchPhase.FINISHED) return
+        val half = 110f * config.cat.stats.size + 10f
+        catTargetX = worldX.coerceIn(COURT_LEFT + half, COURT_RIGHT - half)
+        targetCatRacketY = worldY.coerceIn(
+            COURT_TOP + RACKET_H * 0.5f,
+            NET_Y - RACKET_H * 0.5f,
+        )
     }
 
     private fun updateUi(
@@ -186,13 +209,38 @@ class GameEngine(
 
     private fun updateCat(step: Float) {
         val cat = config.cat
+        val half = 110f * cat.stats.size
+        if (config.manualCat) {
+            val maxSpeed = 2400f
+            val prevX = catX
+            catX += (catTargetX - catX).coerceIn(-maxSpeed * step, maxSpeed * step)
+            catX = catX.coerceIn(COURT_LEFT + half + 10f, COURT_RIGHT - half - 10f)
+            catRacketY += (targetCatRacketY - catRacketY)
+                .coerceIn(-maxSpeed * step, maxSpeed * step)
+            catRacketY = catRacketY.coerceIn(
+                COURT_TOP + RACKET_H * 0.5f,
+                NET_Y - RACKET_H * 0.5f,
+            )
+            catVx = (catX - prevX) / step
+            catTilt = (catVx * 0.012f).coerceIn(-10f, 10f)
+            val bodyTarget = (catRacketY - 160f).coerceIn(120f, 680f)
+            catY += (bodyTarget - catY) * (1f - exp(-16f * step))
+            return
+        }
+
         val reactionInterval = (0.26f - 0.12f * cat.stats.precision).coerceAtLeast(0.07f)
         catReactionTimer -= step
         if (catReactionTimer <= 0f) {
             catReactionTimer = reactionInterval
             val target = when {
                 uiState.phase == MatchPhase.PLAYING && ballVisible && ballVy < 0f -> {
-                    val predicted = predictBallXAtY(ballX, ballY, ballVx, ballVy, CAT_Y)
+                    val predicted = predictBallXAtY(
+                        ballX,
+                        ballY,
+                        ballVx,
+                        ballVy,
+                        CAT_RACKET_Y + RACKET_HEAD_OFFSET,
+                    )
                     val effectiveError = config.catError / cat.stats.precision
                     val error = (random.nextFloat() * 2f - 1f) * effectiveError * 300f
                     predicted + error
@@ -202,7 +250,6 @@ class GameEngine(
                 }
                 else -> WORLD_W / 2f
             }
-            val half = 110f * cat.stats.size
             catTargetX = target.coerceIn(
                 COURT_LEFT + half + 10f,
                 COURT_RIGHT - half - 10f,
@@ -212,10 +259,11 @@ class GameEngine(
         val maxSpeed = config.catSpeed * cat.stats.speed
         val prevX = catX
         catX += (catTargetX - catX).coerceIn(-maxSpeed * step, maxSpeed * step)
-        val half = 110f * cat.stats.size
         catX = catX.coerceIn(COURT_LEFT + half + 10f, COURT_RIGHT - half - 10f)
+        catRacketY += (CAT_RACKET_Y - catRacketY).coerceIn(-maxSpeed * step, maxSpeed * step)
         catVx = (catX - prevX) / step
         catTilt = (catVx * 0.012f).coerceIn(-10f, 10f)
+        catY += (CAT_Y - catY) * (1f - exp(-16f * step))
     }
 
     private fun updateParticles(step: Float) {
@@ -266,8 +314,11 @@ class GameEngine(
         }
 
         if (hitCooldown <= 0f) {
-            if (ballVy > 0f) checkRacketCollision()
-            if (ballVy < 0f && ballVisible) checkCatCollision()
+            if (ballVy > 0f) {
+                checkRacketCollision()
+            } else if (ballVy < 0f && ballVisible) {
+                checkCatCollision()
+            }
         }
     }
 
@@ -307,15 +358,18 @@ class GameEngine(
     }
 
     private fun checkCatCollision() {
-        val hitRadius = CAT_HIT_RADIUS * config.cat.stats.size
-        val dx = ballX - catX
-        val dy = ballY - CAT_Y
+        val hitRadius = RACKET_HIT_RADIUS * config.cat.stats.size
+        val headX = catX
+        val headY = catRacketY + RACKET_HEAD_OFFSET
+        val dx = ballX - headX
+        val dy = ballY - headY
         val hitDist = hitRadius + BALL_RADIUS
         if (dx * dx + dy * dy > hitDist * hitDist) return
 
         catHitFlash = 0.25f
+        catRacketHitFlash = 0.25f
         hitCooldown = 0.09f
-        val offset = ((ballX - catX) / hitRadius).coerceIn(-1f, 1f)
+        val offset = ((ballX - headX) / hitRadius).coerceIn(-1f, 1f)
         val effectiveError = config.catError / config.cat.stats.precision
         val error = (random.nextFloat() * 2f - 1f) * effectiveError
         val angle = (offset * 0.85f + error).coerceIn(-1.0f, 1.0f)
@@ -324,7 +378,7 @@ class GameEngine(
             .coerceAtMost(config.ballSpeed * MAX_BALL_SPEED_MULTIPLIER)
         ballVx = sin(angle) * speed
         ballVy = cos(angle) * speed
-        ballY = CAT_Y + hitRadius + BALL_RADIUS + 2f
+        ballY = headY + hitRadius + BALL_RADIUS + 2f
         ballX = ballX.coerceIn(COURT_LEFT + BALL_RADIUS, COURT_RIGHT - BALL_RADIUS)
 
         spawnBurst(ballX, ballY, Color.White, 8)

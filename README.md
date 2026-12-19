@@ -10,6 +10,8 @@ Você controla uma raquete e enfrenta gatos tenistas com habilidades diferentes.
 - 5 gatos adversários: Bolinha, Mimi, Tigrão, Luna e o chefe Rei.
 - Modo MultiCats (desafios amistosos) com o Rei bloqueado até vencer o nível 8.
 - 4 cenários: Saibro, Grama, Rápida e Noite, com opção "Automático" ou escolha manual.
+- Raquete para todos os gatos e 6 estilos de raquete para o jogador (Clássica, Lima, Pôr do Sol, Chiclete, Real e Dourada).
+- Partida de exemplo em que o jogador controla as duas raquetes: metade superior move a raquete do gato e a metade inferior move a sua.
 - Placar simples: primeiro a atingir a pontuação alvo vence.
 - Efeitos sonoros gerados por código (raquete, bola, rede, miado, ponto, vitória/derrota) com opção de mudo.
 - Vibração/háptica com opção de desligar.
@@ -31,7 +33,7 @@ Você controla uma raquete e enfrenta gatos tenistas com habilidades diferentes.
 - `app/src/main/java/org/bangkkuser/cattennis/data/` — preferências persistentes.
 - `app/src/main/res/raw/` — efeitos sonoros WAV.
 - `app/src/main/res/values*/strings.xml` — traduções.
-- `assets/` — imagens do gato, raquete e bola.
+- `assets/` — imagens do gato, bola e `assets/rackets/` com os estilos de raquete.
 - `tools/generate_sounds.py` — gerador dos sons WAV (Python puro, sem dependências).
 
 ## Compilação

@@ -127,4 +127,16 @@
     <string name="cd_pause">Pause match</string>
     <string name="cd_back">Back</string>
     <string name="cd_open_github">Open GitHub profile</string>
+    <string name="home_demo">Example match</string>
+    <string name="home_rackets">Rackets</string>
+    <string name="rackets_title">Rackets</string>
+    <string name="rackets_subtitle">Choose your racket style</string>
+    <string name="racket_classic_name">Classic</string>
+    <string name="racket_lime_name">Lime</string>
+    <string name="racket_sunset_name">Sunset</string>
+    <string name="racket_candy_name">Candy</string>
+    <string name="racket_royal_name">Royal</string>
+    <string name="racket_gold_name">Gold</string>
+    <string name="game_demo_title">Example match</string>
+    <string name="game_demo_hint">Drag on the top half to move the cat\'s racket · bottom half for yours</string>
 </resources>
