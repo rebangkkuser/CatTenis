@@ -41,8 +41,8 @@ Você controla uma raquete e enfrenta gatos tenistas com habilidades diferentes.
 
 ### GitHub Actions
 
-O workflow em `.github/workflows/build.yml` compila o APK debug a cada push, pull request ou execução manual.
-O APK fica disponível no artefato `cattennis-debug`.
+O workflow em `.github/workflows/build.yml` compila e assina o APK release a cada push, pull request ou execução manual.
+O APK fica disponível no artefato `cattennis-release`.
 
 ### Local
 

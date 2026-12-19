@@ -8,6 +8,12 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEYSTORE_PATH: ${{ github.workspace }}/catt.tenis.jks
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
 
@@ -21,12 +27,15 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x gradlew
 
-      - name: Assemble debug APK
-        run: ./gradlew assembleDebug --stacktrace
+      - name: Decode keystore
+        run: echo "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+
+      - name: Assemble release APK
+        run: ./gradlew assembleRelease --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: cattennis-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: cattennis-release
+          path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
