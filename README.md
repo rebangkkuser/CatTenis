@@ -1,0 +1,58 @@
+# CatTennis
+
+Jogo de tênis/Pong em retrato para Android, feito em Kotlin com Jetpack Compose Canvas.
+Você controla uma raquete e enfrenta gatos tenistas com habilidades diferentes.
+
+## Funcionalidades
+
+- Raquete com movimento livre (X e Y) na metade inferior da quadra, controlada pelo toque.
+- 8 níveis com dificuldade progressiva.
+- 5 gatos adversários: Bolinha, Mimi, Tigrão, Luna e o chefe Rei.
+- Modo MultiCats (desafios amistosos) com o Rei bloqueado até vencer o nível 8.
+- 4 cenários: Saibro, Grama, Rápida e Noite, com opção "Automático" ou escolha manual.
+- Placar simples: primeiro a atingir a pontuação alvo vence.
+- Efeitos sonoros gerados por código (raquete, bola, rede, miado, ponto, vitória/derrota) com opção de mudo.
+- Vibração/háptica com opção de desligar.
+- Progresso, configurações e cenário salvos localmente.
+- Idiomas: Inglês (padrão), Português do Brasil (`pt-BR`) e Português de Portugal (`pt-PT`).
+- Tela Sobre com créditos a **rebangkkuser** e licença GPL-3.0.
+
+## Controles
+
+- Toque/arraste na quadra para mover a raquete.
+- Botão de pausa no topo ou botão voltar do sistema.
+- Pausa permite continuar, reiniciar ou sair.
+
+## Estrutura
+
+- `app/src/main/java/org/bangkkuser/cattennis/game/` — modelos, motor do jogo e renderização na Canvas.
+- `app/src/main/java/org/bangkkuser/cattennis/ui/` — tema, componentes e telas Compose.
+- `app/src/main/java/org/bangkkuser/cattennis/audio/` — `SoundPool` e eventos sonoros.
+- `app/src/main/java/org/bangkkuser/cattennis/data/` — preferências persistentes.
+- `app/src/main/res/raw/` — efeitos sonoros WAV.
+- `app/src/main/res/values*/strings.xml` — traduções.
+- `assets/` — imagens do gato, raquete e bola.
+- `tools/generate_sounds.py` — gerador dos sons WAV (Python puro, sem dependências).
+
+## Compilação
+
+### GitHub Actions
+
+O workflow em `.github/workflows/build.yml` compila o APK debug a cada push, pull request ou execução manual.
+O APK fica disponível no artefato `cattennis-debug`.
+
+### Local
+
+Requer JDK 21 e Android SDK com a plataforma `android-37` (ou superior compatível):
+
+```sh
+./gradlew assembleDebug
+```
+
+O APK gerado fica em `app/build/outputs/apk/debug/app-debug.apk`.
+
+## Licença
+
+Distribuído sob a licença **GPL-3.0**. Veja [LICENSE](LICENSE).
+
+Criado por [rebangkkuser](https://github.com/rebangkkuser).
