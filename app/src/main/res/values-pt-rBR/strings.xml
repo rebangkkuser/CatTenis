@@ -139,4 +139,12 @@
     <string name="racket_gold_name">Dourada</string>
     <string name="game_demo_title">Partida de exemplo</string>
     <string name="game_demo_hint">Arraste na metade de cima para mover a raquete do gato · metade de baixo para a sua</string>
+    <string name="settings_data_title">Dados</string>
+    <string name="settings_data_desc">Faça backup do seu progresso e configurações ou restaure um backup JSON</string>
+    <string name="data_export">Exportar dados (JSON)</string>
+    <string name="data_import">Importar dados (JSON)</string>
+    <string name="data_export_success">Dados exportados</string>
+    <string name="data_export_failed">Não foi possível exportar os dados</string>
+    <string name="data_import_success">Dados importados</string>
+    <string name="data_import_failed">Arquivo JSON inválido ou ilegível</string>
 </resources>

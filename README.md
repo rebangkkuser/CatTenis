@@ -16,6 +16,7 @@ Você controla uma raquete e enfrenta gatos tenistas com habilidades diferentes.
 - Efeitos sonoros gerados por código (raquete, bola, rede, miado, ponto, vitória/derrota) com opção de mudo.
 - Vibração/háptica com opção de desligar.
 - Progresso, configurações e cenário salvos localmente.
+- Exportação e importação de dados (progresso e configurações) em JSON.
 - Idiomas: Inglês (padrão), Português do Brasil (`pt-BR`) e Português de Portugal (`pt-PT`).
 - Tela Sobre com créditos a **rebangkkuser** e licença GPL-3.0.
 

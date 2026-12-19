@@ -139,4 +139,12 @@
     <string name="racket_gold_name">Gold</string>
     <string name="game_demo_title">Example match</string>
     <string name="game_demo_hint">Drag on the top half to move the cat\'s racket · bottom half for yours</string>
+    <string name="settings_data_title">Data</string>
+    <string name="settings_data_desc">Back up your progress and settings or restore a JSON backup</string>
+    <string name="data_export">Export data (JSON)</string>
+    <string name="data_import">Import data (JSON)</string>
+    <string name="data_export_success">Data exported</string>
+    <string name="data_export_failed">Could not export data</string>
+    <string name="data_import_success">Data imported</string>
+    <string name="data_import_failed">Invalid or unreadable JSON file</string>
 </resources>

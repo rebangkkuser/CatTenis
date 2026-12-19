@@ -8,6 +8,8 @@ import androidx.compose.runtime.setValue
 import org.bangkkuser.cattennis.game.Levels
 import org.bangkkuser.cattennis.game.RacketSkin
 import org.bangkkuser.cattennis.game.ScenarioId
+import org.json.JSONArray
+import org.json.JSONObject
 
 @Stable
 class AppPreferences(context: Context) {
@@ -75,6 +77,73 @@ class AppPreferences(context: Context) {
         prefs.edit()
             .remove(KEY_UNLOCKED)
             .remove(KEY_WON)
+            .apply()
+    }
+
+    fun exportJson(): String {
+        val root = JSONObject()
+        root.put("app", "CatTennis")
+        root.put("version", 1)
+        root.put("soundEnabled", soundEnabled)
+        root.put("hapticsEnabled", hapticsEnabled)
+        root.put("unlockedIndex", unlockedIndex)
+        root.put("wonLevels", JSONArray(wonLevels.sorted()))
+        root.put("scenarioOverride", scenarioOverride?.name ?: JSONObject.NULL)
+        root.put("racketSkin", racketSkin.name)
+        return root.toString(2)
+    }
+
+    fun importJson(json: String) {
+        val root = JSONObject(json)
+        require(root.optString("app", "CatTennis") == "CatTennis") {
+            "Not a CatTennis backup"
+        }
+
+        val newSound = root.optBoolean("soundEnabled", soundEnabled)
+        val newHaptics = root.optBoolean("hapticsEnabled", hapticsEnabled)
+        val newScenario = if (root.has("scenarioOverride")) {
+            if (root.isNull("scenarioOverride")) {
+                null
+            } else {
+                val raw = root.optString("scenarioOverride", "")
+                ScenarioId.entries.firstOrNull { it.name == raw }
+            }
+        } else {
+            scenarioOverride
+        }
+        val newRacket = if (root.has("racketSkin")) {
+            val raw = root.optString("racketSkin", "")
+            RacketSkin.entries.firstOrNull { it.name == raw } ?: RacketSkin.CLASSIC
+        } else {
+            racketSkin
+        }
+        val newWon = root.optJSONArray("wonLevels")?.let { array ->
+            buildSet {
+                for (index in 0 until array.length()) {
+                    val level = array.optInt(index, -1)
+                    if (level in 0..Levels.lastIndex) add(level)
+                }
+            }
+        } ?: wonLevels
+        var newUnlocked = root.optInt("unlockedIndex", unlockedIndex)
+            .coerceIn(0, Levels.lastIndex)
+        val derivedUnlocked = ((newWon.maxOrNull() ?: -1) + 1).coerceAtMost(Levels.lastIndex)
+        if (newUnlocked < derivedUnlocked) newUnlocked = derivedUnlocked
+
+        soundEnabled = newSound
+        hapticsEnabled = newHaptics
+        unlockedIndex = newUnlocked
+        wonLevels = newWon
+        scenarioOverride = newScenario
+        racketSkin = newRacket
+
+        prefs.edit()
+            .putBoolean(KEY_SOUND, newSound)
+            .putBoolean(KEY_HAPTICS, newHaptics)
+            .putInt(KEY_UNLOCKED, newUnlocked)
+            .putStringSet(KEY_WON, newWon.map { it.toString() }.toSet())
+            .putString(KEY_SCENARIO, newScenario?.name.orEmpty())
+            .putString(KEY_RACKET, newRacket.name)
             .apply()
     }
 
