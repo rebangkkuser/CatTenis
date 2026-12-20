@@ -442,7 +442,7 @@ private fun DrawScope.drawCatRacket(engine: GameEngine, assets: GameAssets) {
     if (flash > 0f) {
         drawCircle(
             color = Color(0xFFFFF59D).copy(alpha = flash * 0.55f),
-            radius = RACKET_HIT_RADIUS * engine.config.cat.stats.size,
+            radius = CAT_RACKET_HIT_RADIUS * engine.config.cat.stats.size,
             center = Offset(cx, cy + RACKET_HEAD_OFFSET),
             style = Stroke(width = 6f),
         )

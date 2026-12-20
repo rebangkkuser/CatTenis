@@ -242,7 +242,7 @@ class GameEngine(
                         CAT_RACKET_Y + RACKET_HEAD_OFFSET,
                     )
                     val effectiveError = config.catError / cat.stats.precision
-                    val error = (random.nextFloat() * 2f - 1f) * effectiveError * 300f
+                    val error = (random.nextFloat() * 2f - 1f) * effectiveError * 450f
                     predicted + error
                 }
                 uiState.phase == MatchPhase.PLAYING && ballVisible && ballVy > 0f -> {
@@ -343,7 +343,7 @@ class GameEngine(
         var angle = offset * 0.95f + (racketVx / 2600f).coerceIn(-0.35f, 0.35f)
         angle = angle.coerceIn(-1.05f, 1.05f)
         val currentSpeed = hypot(ballVx, ballVy)
-        val speed = (currentSpeed * 1.04f + 25f)
+        val speed = (currentSpeed * 1.03f + 12f)
             .coerceAtMost(config.ballSpeed * MAX_BALL_SPEED_MULTIPLIER)
         ballVx = sin(angle) * speed
         ballVy = -cos(angle) * speed
@@ -358,7 +358,7 @@ class GameEngine(
     }
 
     private fun checkCatCollision() {
-        val hitRadius = RACKET_HIT_RADIUS * config.cat.stats.size
+        val hitRadius = CAT_RACKET_HIT_RADIUS * config.cat.stats.size
         val headX = catX
         val headY = catRacketY + RACKET_HEAD_OFFSET
         val dx = ballX - headX
@@ -374,7 +374,7 @@ class GameEngine(
         val error = (random.nextFloat() * 2f - 1f) * effectiveError
         val angle = (offset * 0.85f + error).coerceIn(-1.0f, 1.0f)
         val currentSpeed = hypot(ballVx, ballVy)
-        val speed = (currentSpeed * 1.03f + 15f)
+        val speed = (currentSpeed * 1.015f + 8f)
             .coerceAtMost(config.ballSpeed * MAX_BALL_SPEED_MULTIPLIER)
         ballVx = sin(angle) * speed
         ballVy = cos(angle) * speed

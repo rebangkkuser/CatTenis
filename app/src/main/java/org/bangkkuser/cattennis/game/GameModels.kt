@@ -17,12 +17,13 @@ const val BALL_RADIUS = 30f
 const val RACKET_W = 170f
 const val RACKET_H = 255f
 const val RACKET_HEAD_OFFSET = 58f
-const val RACKET_HIT_RADIUS = 95f
+const val RACKET_HIT_RADIUS = 100f
+const val CAT_RACKET_HIT_RADIUS = 85f
 const val CAT_Y = 260f
 const val CAT_RACKET_Y = 420f
 const val CAT_BASE_SIZE = 220f
 const val CAT_HIT_RADIUS = 95f
-const val MAX_BALL_SPEED_MULTIPLIER = 1.6f
+const val MAX_BALL_SPEED_MULTIPLIER = 1.4f
 
 enum class ScenarioId(
     @StringRes val titleRes: Int,
@@ -162,19 +163,19 @@ object Levels {
             catId = "bolinha",
             scenario = ScenarioId.CLAY,
             targetPoints = 3,
-            ballSpeed = 900f,
+            ballSpeed = 760f,
             catSpeed = 620f,
-            catError = 0.35f,
+            catError = 0.40f,
         ),
         Level(
             index = 1,
             nameRes = R.string.level_2_name,
             catId = "bolinha",
             scenario = ScenarioId.GRASS,
-            targetPoints = 4,
-            ballSpeed = 980f,
+            targetPoints = 3,
+            ballSpeed = 820f,
             catSpeed = 690f,
-            catError = 0.32f,
+            catError = 0.36f,
         ),
         Level(
             index = 2,
@@ -182,9 +183,9 @@ object Levels {
             catId = "mimi",
             scenario = ScenarioId.HARD,
             targetPoints = 4,
-            ballSpeed = 1060f,
+            ballSpeed = 880f,
             catSpeed = 800f,
-            catError = 0.30f,
+            catError = 0.26f,
         ),
         Level(
             index = 3,
@@ -192,9 +193,9 @@ object Levels {
             catId = "luna",
             scenario = ScenarioId.NIGHT,
             targetPoints = 5,
-            ballSpeed = 1120f,
+            ballSpeed = 940f,
             catSpeed = 830f,
-            catError = 0.28f,
+            catError = 0.38f,
         ),
         Level(
             index = 4,
@@ -202,9 +203,9 @@ object Levels {
             catId = "tigrao",
             scenario = ScenarioId.CLAY,
             targetPoints = 5,
-            ballSpeed = 1080f,
+            ballSpeed = 920f,
             catSpeed = 700f,
-            catError = 0.30f,
+            catError = 0.40f,
         ),
         Level(
             index = 5,
@@ -212,9 +213,9 @@ object Levels {
             catId = "mimi",
             scenario = ScenarioId.NIGHT,
             targetPoints = 5,
-            ballSpeed = 1220f,
+            ballSpeed = 1000f,
             catSpeed = 900f,
-            catError = 0.26f,
+            catError = 0.22f,
         ),
         Level(
             index = 6,
@@ -222,9 +223,9 @@ object Levels {
             catId = "luna",
             scenario = ScenarioId.GRASS,
             targetPoints = 6,
-            ballSpeed = 1300f,
+            ballSpeed = 1060f,
             catSpeed = 940f,
-            catError = 0.22f,
+            catError = 0.35f,
         ),
         Level(
             index = 7,
@@ -232,9 +233,9 @@ object Levels {
             catId = "rei",
             scenario = ScenarioId.NIGHT,
             targetPoints = 7,
-            ballSpeed = 1400f,
+            ballSpeed = 1120f,
             catSpeed = 1050f,
-            catError = 0.16f,
+            catError = 0.40f,
         ),
     )
 
@@ -286,14 +287,21 @@ fun Cat.toFriendlyMatchConfig(
         "rei" -> ScenarioId.NIGHT
         else -> ScenarioId.GRASS
     }
+    val friendlyError = when (id) {
+        "mimi" -> 0.22f
+        "tigrao" -> 0.38f
+        "luna" -> 0.41f
+        "rei" -> 0.45f
+        else -> 0.32f
+    }
     return MatchConfig(
         levelIndex = null,
         cat = this,
         scenario = scenarioOverride ?: defaultScenario,
         targetPoints = 5,
-        ballSpeed = 1000f * difficulty,
+        ballSpeed = 820f * difficulty,
         catSpeed = 720f * difficulty,
-        catError = 0.27f,
+        catError = friendlyError,
         playerRacketSkin = racketSkin,
     )
 }
@@ -306,7 +314,7 @@ fun demoMatchConfig(
     cat = Cats.mimi,
     scenario = scenarioOverride ?: ScenarioId.HARD,
     targetPoints = 5,
-    ballSpeed = 880f,
+    ballSpeed = 760f,
     catSpeed = 2200f,
     catError = 0f,
     playerRacketSkin = racketSkin,
