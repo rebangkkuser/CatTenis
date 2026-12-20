@@ -70,6 +70,7 @@ fun CatsScreen(
                     CatCard(
                         cat = cat,
                         locked = cat.isBossLocked(prefs.unlockedIndex),
+                        friendlyPoints = prefs.friendlyPoints,
                         onChallenge = { onChallenge(cat) },
                     )
                 }
@@ -82,6 +83,7 @@ fun CatsScreen(
 private fun CatCard(
     cat: Cat,
     locked: Boolean,
+    friendlyPoints: Int,
     onChallenge: () -> Unit,
 ) {
     val click = rememberClick()
@@ -164,7 +166,10 @@ private fun CatCard(
                 Spacer(Modifier.height(10.dp))
                 if (locked) {
                     Text(
-                        text = stringResource(R.string.cat_boss_locked),
+                        text = stringResource(
+                            R.string.cat_boss_locked_level,
+                            cat.bossUnlockIndex ?: 0,
+                        ),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -181,7 +186,7 @@ private fun CatCard(
                     }
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = stringResource(R.string.cat_friendly_note),
+                        text = stringResource(R.string.cat_friendly_note_points, friendlyPoints),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

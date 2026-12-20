@@ -119,9 +119,19 @@ fun GameScreen(
 
     val ui = engine.uiState
 
-    LaunchedEffect(ui.winner, config.levelIndex) {
-        if (ui.winner == Winner.PLAYER && config.levelIndex != null) {
-            onWinLevel(config.levelIndex)
+    LaunchedEffect(ui.winner, config.levelIndex, engine) {
+        val winner = ui.winner
+        if (winner != null) {
+            if (winner == Winner.PLAYER && config.levelIndex != null) {
+                onWinLevel(config.levelIndex)
+            }
+            if (config.cat2 == null && !config.demo) {
+                prefs.recordMatch(
+                    playerWon = winner == Winner.PLAYER,
+                    playerPoints = engine.playerScore,
+                    catPoints = engine.catScore,
+                )
+            }
         }
     }
 
@@ -187,10 +197,14 @@ fun GameScreen(
                 config.levelIndex != null &&
                 config.levelIndex < Levels.lastIndex &&
                 onNextLevel != null
+            val campaignComplete = ui.winner == Winner.PLAYER &&
+                config.levelIndex == Levels.lastIndex &&
+                config.cat2 == null
             GameOverDialog(
                 ui = ui,
                 config = config,
                 canNext = canNext,
+                campaignComplete = campaignComplete,
                 onNext = { onNextLevel?.invoke() },
                 onRetry = { attempt++ },
                 onExit = onExit,
@@ -206,6 +220,17 @@ private fun BoxScope.GameHud(
     onPause: () -> Unit,
 ) {
     val click = rememberClick()
+    val secondCat = config.cat2
+    val bottomLabel = if (secondCat != null) {
+        stringResource(secondCat.nameRes)
+    } else {
+        stringResource(R.string.game_your_points)
+    }
+    val topLabel = if (secondCat != null) {
+        stringResource(config.cat.nameRes)
+    } else {
+        stringResource(R.string.game_cat_points)
+    }
     Box(modifier = Modifier.matchParentSize()) {
         Box(
             modifier = Modifier
@@ -225,7 +250,7 @@ private fun BoxScope.GameHud(
                 ) {
                     Column(horizontalAlignment = Alignment.End) {
                         Text(
-                            text = stringResource(R.string.game_your_points),
+                            text = bottomLabel,
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -252,7 +277,7 @@ private fun BoxScope.GameHud(
                     Spacer(Modifier.width(14.dp))
                     Column(horizontalAlignment = Alignment.Start) {
                         Text(
-                            text = stringResource(R.string.game_cat_points),
+                            text = topLabel,
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -287,6 +312,7 @@ private fun BoxScope.GameHud(
         }
 
         val matchTitle = when {
+            secondCat != null -> stringResource(R.string.cat_vs_cat_title)
             config.demo -> stringResource(R.string.game_demo_title)
             config.levelIndex != null -> {
                 val level = Levels.all.getOrNull(config.levelIndex)
@@ -295,6 +321,15 @@ private fun BoxScope.GameHud(
             else -> stringResource(R.string.game_friendly_title)
         }
         val catName = stringResource(config.cat.nameRes)
+        val subtitle = if (secondCat != null) {
+            stringResource(
+                R.string.game_cat_vs_cat_matchup,
+                catName,
+                stringResource(secondCat.nameRes),
+            )
+        } else {
+            "$matchTitle · ${stringResource(R.string.game_vs, catName)}"
+        }
         Surface(
             modifier = Modifier
                 .align(Alignment.TopCenter)
@@ -304,7 +339,7 @@ private fun BoxScope.GameHud(
             color = Color.Black.copy(alpha = 0.32f),
         ) {
             Text(
-                text = "$matchTitle · ${stringResource(R.string.game_vs, catName)}",
+                text = subtitle,
                 style = MaterialTheme.typography.labelLarge,
                 color = Color.White,
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
@@ -355,10 +390,17 @@ private fun BoxScope.GameHud(
         }
 
         if (ui.phase == MatchPhase.POINT_PAUSE && ui.banner != null) {
-            val bannerText = when (ui.banner) {
-                PointBanner.PLAYER -> stringResource(R.string.game_point_player)
-                PointBanner.CAT -> stringResource(R.string.game_point_cat)
-                null -> ""
+            val bannerText = if (secondCat != null) {
+                val scorerName = stringResource(
+                    if (ui.banner == PointBanner.PLAYER) secondCat.nameRes else config.cat.nameRes,
+                )
+                stringResource(R.string.game_point_for, scorerName)
+            } else {
+                when (ui.banner) {
+                    PointBanner.PLAYER -> stringResource(R.string.game_point_player)
+                    PointBanner.CAT -> stringResource(R.string.game_point_cat)
+                    null -> ""
+                }
             }
             Surface(
                 modifier = Modifier.align(Alignment.Center),
@@ -384,10 +426,13 @@ private fun BoxScope.GameHud(
                 shape = RoundedCornerShape(18.dp),
                 color = Color.Black.copy(alpha = 0.36f),
             ) {
+                val hintRes = when {
+                    secondCat != null -> R.string.game_cat_vs_cat_hint
+                    config.demo -> R.string.game_demo_hint
+                    else -> R.string.game_drag_hint
+                }
                 Text(
-                    text = stringResource(
-                        if (config.demo) R.string.game_demo_hint else R.string.game_drag_hint,
-                    ),
+                    text = stringResource(hintRes),
                     style = MaterialTheme.typography.labelLarge,
                     color = Color.White,
                     textAlign = TextAlign.Center,
@@ -471,22 +516,31 @@ private fun GameOverDialog(
     ui: GameUiState,
     config: MatchConfig,
     canNext: Boolean,
+    campaignComplete: Boolean,
     onNext: () -> Unit,
     onRetry: () -> Unit,
     onExit: () -> Unit,
 ) {
     val click = rememberClick()
     val playerWon = ui.winner == Winner.PLAYER
+    val secondCat = config.cat2
     val catName = stringResource(config.cat.nameRes)
-    val title = if (playerWon) {
-        stringResource(R.string.game_you_win)
+    val winnerCat = if (secondCat != null) {
+        if (playerWon) secondCat else config.cat
     } else {
-        stringResource(R.string.game_you_lose, catName)
+        config.cat
     }
-    val exitLabel = if (config.levelIndex != null) {
-        stringResource(R.string.game_back_to_levels)
-    } else {
-        stringResource(R.string.game_back_to_menu)
+    val winnerName = stringResource(winnerCat.nameRes)
+    val title = when {
+        campaignComplete -> stringResource(R.string.game_campaign_complete)
+        secondCat != null -> stringResource(R.string.game_you_lose, winnerName)
+        playerWon -> stringResource(R.string.game_you_win)
+        else -> stringResource(R.string.game_you_lose, catName)
+    }
+    val exitLabel = when {
+        secondCat != null -> stringResource(R.string.game_change_cats)
+        config.levelIndex != null -> stringResource(R.string.game_back_to_levels)
+        else -> stringResource(R.string.game_back_to_menu)
     }
 
     Dialog(
@@ -508,7 +562,7 @@ private fun GameOverDialog(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 CatImage(
-                    cat = config.cat,
+                    cat = winnerCat,
                     modifier = Modifier.size(104.dp),
                 )
                 Spacer(Modifier.height(10.dp))
@@ -516,13 +570,22 @@ private fun GameOverDialog(
                     text = title,
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Black,
-                    color = if (playerWon) {
+                    color = if (campaignComplete || playerWon || secondCat != null) {
                         MaterialTheme.colorScheme.primary
                     } else {
                         MaterialTheme.colorScheme.error
                     },
                     textAlign = TextAlign.Center,
                 )
+                if (campaignComplete) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = stringResource(R.string.game_campaign_complete_desc),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
                 Spacer(Modifier.height(6.dp))
                 Text(
                     text = stringResource(R.string.game_final_score, ui.playerScore, ui.catScore),

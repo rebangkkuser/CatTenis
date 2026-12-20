@@ -24,6 +24,7 @@ import androidx.compose.material.icons.rounded.Pets
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.SportsTennis
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
@@ -64,6 +65,7 @@ fun HomeScreen(
     onOpenSettings: () -> Unit,
     onOpenAbout: () -> Unit,
     onOpenDemo: () -> Unit,
+    onOpenCatVsCat: () -> Unit,
 ) {
     val click = rememberClick()
     val featuredLevel = Levels.all[prefs.unlockedIndex.coerceIn(0, Levels.lastIndex)]
@@ -139,6 +141,13 @@ fun HomeScreen(
                 title = stringResource(R.string.home_demo),
                 icon = Icons.Rounded.PlayCircle,
                 onClick = onOpenDemo,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(12.dp))
+            MenuCard(
+                title = stringResource(R.string.home_cat_vs_cat),
+                icon = Icons.Rounded.SportsEsports,
+                onClick = onOpenCatVsCat,
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(18.dp))

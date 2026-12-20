@@ -21,6 +21,8 @@ const val RACKET_HIT_RADIUS = 100f
 const val CAT_RACKET_HIT_RADIUS = 85f
 const val CAT_Y = 260f
 const val CAT_RACKET_Y = 420f
+const val CAT2_Y = WORLD_H - CAT_Y
+const val CAT2_RACKET_Y = WORLD_H - CAT_RACKET_Y
 const val CAT_BASE_SIZE = 220f
 const val CAT_HIT_RADIUS = 95f
 const val MAX_BALL_SPEED_MULTIPLIER = 1.4f
@@ -57,7 +59,7 @@ enum class ScenarioId(
     ),
 }
 
-enum class CatAccessory { NONE, BOW, STRIPES, SHADES, CROWN }
+enum class CatAccessory { NONE, BOW, STRIPES, VR_HEADSET, CROWN, ANTENNA }
 
 enum class RacketSkin(
     @StringRes val nameRes: Int,
@@ -86,6 +88,7 @@ data class Cat(
     val stats: CatStats,
     val racketSkin: RacketSkin = RacketSkin.CLASSIC,
     val boss: Boolean = false,
+    val bossUnlockIndex: Int? = null,
 )
 
 object Cats {
@@ -121,9 +124,45 @@ object Cats {
         nameRes = R.string.cat_luna_name,
         taglineRes = R.string.cat_luna_tagline,
         tint = Color(0xFF9DB7FF),
-        accessory = CatAccessory.SHADES,
+        accessory = CatAccessory.VR_HEADSET,
         stats = CatStats(speed = 1.12f, precision = 1.15f, size = 0.86f),
         racketSkin = RacketSkin.ROYAL,
+    )
+    val nuvem = Cat(
+        id = "nuvem",
+        nameRes = R.string.cat_nuvem_name,
+        taglineRes = R.string.cat_nuvem_tagline,
+        tint = Color(0xFFBDE7FF),
+        accessory = CatAccessory.NONE,
+        stats = CatStats(speed = 0.9f, precision = 0.8f, size = 1.3f),
+        racketSkin = RacketSkin.CLASSIC,
+    )
+    val zeca = Cat(
+        id = "zeca",
+        nameRes = R.string.cat_zeca_name,
+        taglineRes = R.string.cat_zeca_tagline,
+        tint = Color(0xFFC8F5C0),
+        accessory = CatAccessory.STRIPES,
+        stats = CatStats(speed = 1.05f, precision = 0.9f, size = 1.0f),
+        racketSkin = RacketSkin.CLASSIC,
+    )
+    val byte = Cat(
+        id = "byte",
+        nameRes = R.string.cat_byte_name,
+        taglineRes = R.string.cat_byte_tagline,
+        tint = Color(0xFF8FF7E8),
+        accessory = CatAccessory.ANTENNA,
+        stats = CatStats(speed = 1.15f, precision = 0.9f, size = 0.95f),
+        racketSkin = RacketSkin.LIME,
+    )
+    val fumaca = Cat(
+        id = "fumaca",
+        nameRes = R.string.cat_fumaca_name,
+        taglineRes = R.string.cat_fumaca_tagline,
+        tint = Color(0xFFB0B0B8),
+        accessory = CatAccessory.NONE,
+        stats = CatStats(speed = 1.35f, precision = 0.7f, size = 0.8f),
+        racketSkin = RacketSkin.SUNSET,
     )
     val rei = Cat(
         id = "rei",
@@ -134,9 +173,21 @@ object Cats {
         stats = CatStats(speed = 1.2f, precision = 1.2f, size = 1.05f),
         racketSkin = RacketSkin.GOLD,
         boss = true,
+        bossUnlockIndex = 7,
+    )
+    val estrela = Cat(
+        id = "estrela",
+        nameRes = R.string.cat_estrela_name,
+        taglineRes = R.string.cat_estrela_tagline,
+        tint = Color(0xFFFFE89A),
+        accessory = CatAccessory.CROWN,
+        stats = CatStats(speed = 1.25f, precision = 1.25f, size = 1.08f),
+        racketSkin = RacketSkin.GOLD,
+        boss = true,
+        bossUnlockIndex = 14,
     )
 
-    val all: List<Cat> = listOf(bolinha, mimi, tigrao, luna, rei)
+    val all: List<Cat> = listOf(bolinha, mimi, tigrao, luna, nuvem, zeca, byte, fumaca, rei, estrela)
 
     fun byId(id: String): Cat = all.firstOrNull { it.id == id } ?: bolinha
 }
@@ -237,6 +288,76 @@ object Levels {
             catSpeed = 1050f,
             catError = 0.40f,
         ),
+        Level(
+            index = 8,
+            nameRes = R.string.level_9_name,
+            catId = "nuvem",
+            scenario = ScenarioId.HARD,
+            targetPoints = 5,
+            ballSpeed = 1020f,
+            catSpeed = 780f,
+            catError = 0.36f,
+        ),
+        Level(
+            index = 9,
+            nameRes = R.string.level_10_name,
+            catId = "zeca",
+            scenario = ScenarioId.GRASS,
+            targetPoints = 5,
+            ballSpeed = 1060f,
+            catSpeed = 860f,
+            catError = 0.33f,
+        ),
+        Level(
+            index = 10,
+            nameRes = R.string.level_11_name,
+            catId = "byte",
+            scenario = ScenarioId.HARD,
+            targetPoints = 6,
+            ballSpeed = 1100f,
+            catSpeed = 930f,
+            catError = 0.32f,
+        ),
+        Level(
+            index = 11,
+            nameRes = R.string.level_12_name,
+            catId = "fumaca",
+            scenario = ScenarioId.NIGHT,
+            targetPoints = 6,
+            ballSpeed = 1140f,
+            catSpeed = 1030f,
+            catError = 0.24f,
+        ),
+        Level(
+            index = 12,
+            nameRes = R.string.level_13_name,
+            catId = "luna",
+            scenario = ScenarioId.NIGHT,
+            targetPoints = 6,
+            ballSpeed = 1110f,
+            catSpeed = 1000f,
+            catError = 0.34f,
+        ),
+        Level(
+            index = 13,
+            nameRes = R.string.level_14_name,
+            catId = "tigrao",
+            scenario = ScenarioId.CLAY,
+            targetPoints = 6,
+            ballSpeed = 1120f,
+            catSpeed = 820f,
+            catError = 0.38f,
+        ),
+        Level(
+            index = 14,
+            nameRes = R.string.level_15_name,
+            catId = "estrela",
+            scenario = ScenarioId.NIGHT,
+            targetPoints = 7,
+            ballSpeed = 1160f,
+            catSpeed = 1100f,
+            catError = 0.42f,
+        ),
     )
 
     val lastIndex: Int get() = all.lastIndex
@@ -250,6 +371,9 @@ data class MatchConfig(
     val ballSpeed: Float,
     val catSpeed: Float,
     val catError: Float,
+    val cat2: Cat? = null,
+    val cat2Speed: Float = catSpeed,
+    val cat2Error: Float = catError,
     val playerRacketSkin: RacketSkin = RacketSkin.CLASSIC,
     val manualCat: Boolean = false,
     val demo: Boolean = false,
@@ -269,39 +393,82 @@ fun Level.toMatchConfig(
     playerRacketSkin = racketSkin,
 )
 
+fun Cat.friendlyDifficulty(): Float = when (id) {
+    "mimi" -> 1.05f
+    "tigrao" -> 0.95f
+    "luna" -> 1.15f
+    "nuvem" -> 0.95f
+    "zeca" -> 1.0f
+    "byte" -> 1.05f
+    "fumaca" -> 1.1f
+    "rei" -> 1.3f
+    "estrela" -> 1.3f
+    else -> 0.95f
+}
+
+fun Cat.defaultFriendlyScenario(): ScenarioId = when (id) {
+    "mimi" -> ScenarioId.HARD
+    "tigrao" -> ScenarioId.CLAY
+    "luna" -> ScenarioId.NIGHT
+    "nuvem" -> ScenarioId.HARD
+    "zeca" -> ScenarioId.GRASS
+    "byte" -> ScenarioId.HARD
+    "fumaca" -> ScenarioId.NIGHT
+    "rei" -> ScenarioId.NIGHT
+    "estrela" -> ScenarioId.NIGHT
+    else -> ScenarioId.GRASS
+}
+
+fun Cat.friendlyError(): Float = when (id) {
+    "mimi" -> 0.22f
+    "tigrao" -> 0.38f
+    "luna" -> 0.41f
+    "nuvem" -> 0.36f
+    "zeca" -> 0.33f
+    "byte" -> 0.32f
+    "fumaca" -> 0.24f
+    "rei" -> 0.45f
+    "estrela" -> 0.42f
+    else -> 0.32f
+}
+
 fun Cat.toFriendlyMatchConfig(
     scenarioOverride: ScenarioId?,
     racketSkin: RacketSkin = RacketSkin.CLASSIC,
+    targetPoints: Int = 5,
 ): MatchConfig {
-    val difficulty = when (id) {
-        "mimi" -> 1.05f
-        "tigrao" -> 0.95f
-        "luna" -> 1.15f
-        "rei" -> 1.3f
-        else -> 0.95f
-    }
-    val defaultScenario = when (id) {
-        "mimi" -> ScenarioId.HARD
-        "tigrao" -> ScenarioId.CLAY
-        "luna" -> ScenarioId.NIGHT
-        "rei" -> ScenarioId.NIGHT
-        else -> ScenarioId.GRASS
-    }
-    val friendlyError = when (id) {
-        "mimi" -> 0.22f
-        "tigrao" -> 0.38f
-        "luna" -> 0.41f
-        "rei" -> 0.45f
-        else -> 0.32f
-    }
+    val difficulty = friendlyDifficulty()
     return MatchConfig(
         levelIndex = null,
         cat = this,
-        scenario = scenarioOverride ?: defaultScenario,
-        targetPoints = 5,
+        scenario = scenarioOverride ?: defaultFriendlyScenario(),
+        targetPoints = targetPoints,
         ballSpeed = 820f * difficulty,
         catSpeed = 720f * difficulty,
-        catError = friendlyError,
+        catError = friendlyError(),
+        playerRacketSkin = racketSkin,
+    )
+}
+
+fun catVsCatMatchConfig(
+    first: Cat,
+    second: Cat,
+    scenarioOverride: ScenarioId?,
+    racketSkin: RacketSkin = RacketSkin.CLASSIC,
+    targetPoints: Int = 5,
+): MatchConfig {
+    val averageDifficulty = (first.friendlyDifficulty() + second.friendlyDifficulty()) / 2f
+    return MatchConfig(
+        levelIndex = null,
+        cat = first,
+        scenario = scenarioOverride ?: first.defaultFriendlyScenario(),
+        targetPoints = targetPoints,
+        ballSpeed = 820f * averageDifficulty,
+        catSpeed = 720f * first.friendlyDifficulty(),
+        catError = first.friendlyError(),
+        cat2 = second,
+        cat2Speed = 720f * second.friendlyDifficulty(),
+        cat2Error = second.friendlyError(),
         playerRacketSkin = racketSkin,
     )
 }
@@ -322,4 +489,4 @@ fun demoMatchConfig(
     demo = true,
 )
 
-fun Cat.isBossLocked(unlockedIndex: Int): Boolean = boss && unlockedIndex < 7
+fun Cat.isBossLocked(unlockedIndex: Int): Boolean = bossUnlockIndex?.let { unlockedIndex < it } == true

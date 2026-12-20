@@ -15,6 +15,7 @@ import org.bangkkuser.cattennis.game.Cat
 import org.bangkkuser.cattennis.game.Level
 import org.bangkkuser.cattennis.game.Levels
 import org.bangkkuser.cattennis.game.MatchConfig
+import org.bangkkuser.cattennis.game.catVsCatMatchConfig
 import org.bangkkuser.cattennis.game.demoMatchConfig
 import org.bangkkuser.cattennis.game.toFriendlyMatchConfig
 import org.bangkkuser.cattennis.game.toMatchConfig
@@ -22,6 +23,7 @@ import org.bangkkuser.cattennis.ui.LocalGameAssets
 import org.bangkkuser.cattennis.ui.LocalPrefs
 import org.bangkkuser.cattennis.ui.LocalSound
 import org.bangkkuser.cattennis.ui.screens.AboutScreen
+import org.bangkkuser.cattennis.ui.screens.CatVsCatScreen
 import org.bangkkuser.cattennis.ui.screens.CatsScreen
 import org.bangkkuser.cattennis.ui.screens.GameScreen
 import org.bangkkuser.cattennis.ui.screens.HomeScreen
@@ -34,6 +36,7 @@ private sealed interface AppScreen {
     data object Home : AppScreen
     data object Levels : AppScreen
     data object Cats : AppScreen
+    data object CatVsCat : AppScreen
     data object Scenarios : AppScreen
     data object Rackets : AppScreen
     data object Settings : AppScreen
@@ -80,6 +83,7 @@ fun CatTennisApp(assets: GameAssets) {
                 onOpenRackets = { screen = AppScreen.Rackets },
                 onOpenSettings = { screen = AppScreen.Settings },
                 onOpenAbout = { screen = AppScreen.About },
+                onOpenCatVsCat = { screen = AppScreen.CatVsCat },
                 onOpenDemo = {
                     screen = AppScreen.Game(
                         config = demoMatchConfig(prefs.scenarioOverride, prefs.racketSkin),
@@ -104,8 +108,29 @@ fun CatTennisApp(assets: GameAssets) {
                 onBack = { screen = AppScreen.Home },
                 onChallenge = { cat: Cat ->
                     screen = AppScreen.Game(
-                        config = cat.toFriendlyMatchConfig(prefs.scenarioOverride, prefs.racketSkin),
+                        config = cat.toFriendlyMatchConfig(
+                            scenarioOverride = prefs.scenarioOverride,
+                            racketSkin = prefs.racketSkin,
+                            targetPoints = prefs.friendlyPoints,
+                        ),
                         returnTo = AppScreen.Cats,
+                    )
+                },
+            )
+
+            AppScreen.CatVsCat -> CatVsCatScreen(
+                prefs = prefs,
+                onBack = { screen = AppScreen.Home },
+                onStart = { first, second, points ->
+                    screen = AppScreen.Game(
+                        config = catVsCatMatchConfig(
+                            first = first,
+                            second = second,
+                            scenarioOverride = prefs.scenarioOverride,
+                            racketSkin = prefs.racketSkin,
+                            targetPoints = points,
+                        ),
+                        returnTo = AppScreen.CatVsCat,
                     )
                 },
             )

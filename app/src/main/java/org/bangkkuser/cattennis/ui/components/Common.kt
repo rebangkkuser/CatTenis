@@ -1,5 +1,6 @@
 package org.bangkkuser.cattennis.ui.components
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -40,9 +42,12 @@ import androidx.compose.ui.unit.dp
 import org.bangkkuser.cattennis.R
 import org.bangkkuser.cattennis.audio.SoundEvent
 import org.bangkkuser.cattennis.game.Cat
+import org.bangkkuser.cattennis.game.CatAccessory
+import org.bangkkuser.cattennis.game.drawCatAccessory
 import org.bangkkuser.cattennis.ui.LocalGameAssets
 import org.bangkkuser.cattennis.ui.LocalPrefs
 import org.bangkkuser.cattennis.ui.LocalSound
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 @Composable
@@ -104,14 +109,24 @@ fun CatImage(
     cat: Cat,
     modifier: Modifier = Modifier,
 ) {
+    val assets = LocalGameAssets.current
     val filter = cat.tint?.let { ColorFilter.tint(it, BlendMode.Modulate) }
-    Image(
-        bitmap = LocalGameAssets.current.cat,
-        contentDescription = stringResource(cat.nameRes),
-        modifier = modifier,
-        contentScale = ContentScale.Fit,
-        colorFilter = filter,
-    )
+    Box(modifier = modifier) {
+        Image(
+            bitmap = assets.cat,
+            contentDescription = stringResource(cat.nameRes),
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Fit,
+            colorFilter = filter,
+        )
+        if (cat.accessory != CatAccessory.NONE) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val aspect = assets.cat.width.toFloat() / assets.cat.height.toFloat()
+                val renderedW = min(size.width, size.height * aspect)
+                drawCatAccessory(cat.accessory, size.width / 2f, size.height / 2f, renderedW)
+            }
+        }
+    }
 }
 
 @Composable

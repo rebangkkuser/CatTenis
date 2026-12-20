@@ -55,7 +55,12 @@ private fun DrawScope.drawWorld(engine: GameEngine, assets: GameAssets) {
         drawShadows(engine)
         drawCat(engine, assets)
         drawCatRacket(engine, assets)
-        drawRacket(engine, assets)
+        if (engine.config.cat2 != null) {
+            drawBottomCat(engine, assets)
+            drawBottomCatRacket(engine, assets)
+        } else {
+            drawRacket(engine, assets)
+        }
         drawBall(engine, assets, scenario)
         drawParticles(engine)
     }
@@ -265,6 +270,14 @@ private fun DrawScope.drawShadows(engine: GameEngine) {
         topLeft = Offset(engine.catX - RACKET_W * 0.4f, engine.catRacketY + 70f),
         size = Size(RACKET_W * 0.8f, 36f),
     )
+    engine.config.cat2?.let { bottomCat ->
+        val bottomSize = CAT_BASE_SIZE * bottomCat.stats.size
+        drawOval(
+            color = Color.Black.copy(alpha = 0.22f),
+            topLeft = Offset(engine.racketX - bottomSize * 0.48f, CAT2_Y + bottomSize * 0.32f),
+            size = Size(bottomSize * 0.96f, bottomSize * 0.3f),
+        )
+    }
     drawOval(
         color = Color.Black.copy(alpha = 0.2f),
         topLeft = Offset(engine.racketX - RACKET_W * 0.42f, engine.racketY + 80f),
@@ -320,7 +333,7 @@ private fun DrawScope.drawCat(engine: GameEngine, assets: GameAssets) {
     }
 }
 
-private fun DrawScope.drawCatAccessory(
+fun DrawScope.drawCatAccessory(
     accessory: CatAccessory,
     cx: Float,
     cy: Float,
@@ -373,21 +386,68 @@ private fun DrawScope.drawCatAccessory(
             )
         }
 
-        CatAccessory.SHADES -> {
-            val left = cx - size * 0.34f
-            val top = cy - size * 0.15f
-            drawRoundRect(
-                color = Color(0xFF101018),
-                topLeft = Offset(left, top),
-                size = Size(size * 0.68f, size * 0.18f),
-                cornerRadius = CornerRadius(size * 0.07f, size * 0.07f),
+        CatAccessory.VR_HEADSET -> {
+            val left = cx - size * 0.36f
+            val top = cy - size * 0.16f
+            val visorW = size * 0.72f
+            val visorH = size * 0.22f
+            drawLine(
+                color = Color(0xFF2A3550),
+                start = Offset(cx - size * 0.46f, top + visorH * 0.45f),
+                end = Offset(left, top + visorH * 0.45f),
+                strokeWidth = size * 0.055f,
+                cap = StrokeCap.Round,
             )
             drawLine(
-                color = Color.White.copy(alpha = 0.35f),
-                start = Offset(left + size * 0.08f, top + size * 0.05f),
-                end = Offset(left + size * 0.19f, top + size * 0.03f),
-                strokeWidth = size * 0.018f,
+                color = Color(0xFF2A3550),
+                start = Offset(cx + size * 0.46f, top + visorH * 0.45f),
+                end = Offset(left + visorW, top + visorH * 0.45f),
+                strokeWidth = size * 0.055f,
                 cap = StrokeCap.Round,
+            )
+            drawRoundRect(
+                color = Color(0xFF0B1220),
+                topLeft = Offset(left, top),
+                size = Size(visorW, visorH),
+                cornerRadius = CornerRadius(size * 0.08f, size * 0.08f),
+            )
+            drawRoundRect(
+                color = Color(0xFF4DE8FF),
+                topLeft = Offset(left, top),
+                size = Size(visorW, visorH),
+                cornerRadius = CornerRadius(size * 0.08f, size * 0.08f),
+                style = Stroke(width = size * 0.025f),
+            )
+            drawLine(
+                color = Color(0xFF7DF3FF).copy(alpha = 0.8f),
+                start = Offset(left + visorW * 0.14f, top + visorH * 0.35f),
+                end = Offset(left + visorW * 0.30f, top + visorH * 0.22f),
+                strokeWidth = size * 0.028f,
+                cap = StrokeCap.Round,
+            )
+            drawLine(
+                color = Color(0xFF7DF3FF).copy(alpha = 0.55f),
+                start = Offset(left + visorW * 0.58f, top + visorH * 0.35f),
+                end = Offset(left + visorW * 0.72f, top + visorH * 0.24f),
+                strokeWidth = size * 0.022f,
+                cap = StrokeCap.Round,
+            )
+        }
+
+        CatAccessory.ANTENNA -> {
+            val baseY = cy - size * 0.3f
+            drawLine(
+                color = Color(0xFF2E7D7A),
+                start = Offset(cx, baseY),
+                end = Offset(cx, baseY - size * 0.16f),
+                strokeWidth = size * 0.035f,
+                cap = StrokeCap.Round,
+            )
+            drawCircle(Color(0xFF4DE8FF), size * 0.06f, Offset(cx, baseY - size * 0.18f))
+            drawCircle(
+                Color(0xFFB7FFF8),
+                size * 0.025f,
+                Offset(cx - size * 0.015f, baseY - size * 0.195f),
             )
         }
 
@@ -444,6 +504,82 @@ private fun DrawScope.drawCatRacket(engine: GameEngine, assets: GameAssets) {
             color = Color(0xFFFFF59D).copy(alpha = flash * 0.55f),
             radius = CAT_RACKET_HIT_RADIUS * engine.config.cat.stats.size,
             center = Offset(cx, cy + RACKET_HEAD_OFFSET),
+            style = Stroke(width = 6f),
+        )
+    }
+}
+
+private fun DrawScope.drawBottomCat(engine: GameEngine, assets: GameAssets) {
+    val cat = engine.config.cat2 ?: return
+    val size = CAT_BASE_SIZE * cat.stats.size
+    val cx = engine.racketX
+    val cy = CAT2_Y
+    val flash = (engine.bottomCatHitFlash / 0.25f).coerceIn(0f, 1f)
+    val squash = 1f + flash * 0.07f
+
+    withTransform({
+        translate(cx, cy)
+        rotate(engine.racketTilt * 0.5f, pivot = Offset.Zero)
+        scale(squash, squash, pivot = Offset.Zero)
+        translate(-cx, -cy)
+    }) {
+        val dstW = size.roundToInt()
+        val dstH = (size * assets.cat.height / assets.cat.width).roundToInt()
+        drawImage(
+            image = assets.cat,
+            srcOffset = IntOffset.Zero,
+            srcSize = IntSize(assets.cat.width, assets.cat.height),
+            dstOffset = IntOffset((cx - dstW / 2f).roundToInt(), (cy - dstH / 2f).roundToInt()),
+            dstSize = IntSize(dstW, dstH),
+            filterQuality = FilterQuality.Medium,
+            colorFilter = cat.tint?.let { ColorFilter.tint(it, BlendMode.Modulate) },
+        )
+        drawCatAccessory(cat.accessory, cx, cy, size)
+    }
+
+    if (flash > 0f) {
+        drawCircle(
+            color = Color(0xFFFFF59D).copy(alpha = flash * 0.6f),
+            radius = CAT_HIT_RADIUS * cat.stats.size + 20f,
+            center = Offset(cx, cy),
+            style = Stroke(width = 6f),
+        )
+    }
+}
+
+private fun DrawScope.drawBottomCatRacket(engine: GameEngine, assets: GameAssets) {
+    val cat = engine.config.cat2 ?: return
+    val cx = engine.racketX
+    val cy = engine.racketY
+    val image = assets.racket(cat.racketSkin)
+    val flash = (engine.racketHitFlash / 0.25f).coerceIn(0f, 1f)
+    val scaleX = 1f + flash * 0.04f
+    val scaleY = 1f - flash * 0.04f
+
+    withTransform({
+        translate(cx, cy)
+        rotate(engine.racketTilt, pivot = Offset.Zero)
+        scale(scaleX, scaleY, pivot = Offset.Zero)
+        translate(-cx, -cy)
+    }) {
+        drawImage(
+            image = image,
+            srcOffset = IntOffset.Zero,
+            srcSize = IntSize(image.width, image.height),
+            dstOffset = IntOffset(
+                (cx - RACKET_W / 2f).roundToInt(),
+                (cy - RACKET_H / 2f).roundToInt(),
+            ),
+            dstSize = IntSize(RACKET_W.roundToInt(), RACKET_H.roundToInt()),
+            filterQuality = FilterQuality.Medium,
+        )
+    }
+
+    if (flash > 0f) {
+        drawCircle(
+            color = (cat.tint ?: Color(0xFFFFD45C)).copy(alpha = flash * 0.55f),
+            radius = CAT_RACKET_HIT_RADIUS * cat.stats.size,
+            center = Offset(cx, cy - RACKET_HEAD_OFFSET),
             style = Stroke(width = 6f),
         )
     }

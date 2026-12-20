@@ -77,6 +77,7 @@ class GameEngine(
     var racketHitFlash = 0f
     var catHitFlash = 0f
     var catRacketHitFlash = 0f
+    var bottomCatHitFlash = 0f
     var shakeTime = 0f
     var shakeStrength = 0f
 
@@ -96,6 +97,15 @@ class GameEngine(
     private var catReactionTimer = 0f
     private var catTargetX = WORLD_W / 2f
     private var targetCatRacketY = CAT_RACKET_Y
+    private var cat2ReactionTimer = 0f
+    private var cat2TargetX = WORLD_W / 2f
+
+    init {
+        if (config.cat2 != null) {
+            racketY = CAT2_RACKET_Y
+            targetRacketY = CAT2_RACKET_Y
+        }
+    }
 
     fun update(dt: Float) {
         val step = dt.coerceIn(0f, 0.05f)
@@ -105,6 +115,7 @@ class GameEngine(
         racketHitFlash = (racketHitFlash - step).coerceAtLeast(0f)
         catHitFlash = (catHitFlash - step).coerceAtLeast(0f)
         catRacketHitFlash = (catRacketHitFlash - step).coerceAtLeast(0f)
+        bottomCatHitFlash = (bottomCatHitFlash - step).coerceAtLeast(0f)
         hitCooldown = (hitCooldown - step).coerceAtLeast(0f)
         bounceCooldown = (bounceCooldown - step).coerceAtLeast(0f)
         meowCooldown = (meowCooldown - step).coerceAtLeast(0f)
@@ -116,7 +127,11 @@ class GameEngine(
         }
 
         updateParticles(step)
-        updateRacket(step)
+        if (config.cat2 == null) {
+            updateRacket(step)
+        } else {
+            updateBottomCatAI(step)
+        }
         updateCat(step)
 
         when (uiState.phase) {
@@ -148,6 +163,7 @@ class GameEngine(
     }
 
     fun onPointer(worldX: Float, worldY: Float) {
+        if (config.cat2 != null) return
         if (config.manualCat && worldY < NET_Y) {
             moveCatTarget(worldX, worldY)
         } else {
@@ -202,6 +218,47 @@ class GameEngine(
         val follow = 1f - exp(-20f * step)
         racketX += (targetRacketX - racketX) * follow
         racketY += (targetRacketY - racketY) * follow
+        val rawVx = (racketX - prevX) / step
+        racketVx += (rawVx - racketVx) * 0.5f
+        racketTilt = (racketVx * 0.012f).coerceIn(-14f, 14f)
+    }
+
+    private fun updateBottomCatAI(step: Float) {
+        val cat = config.cat2 ?: return
+        val half = 110f * cat.stats.size
+        val reactionInterval = (0.26f - 0.12f * cat.stats.precision).coerceAtLeast(0.07f)
+        cat2ReactionTimer -= step
+        if (cat2ReactionTimer <= 0f) {
+            cat2ReactionTimer = reactionInterval
+            val target = when {
+                uiState.phase == MatchPhase.PLAYING && ballVisible && ballVy > 0f -> {
+                    val predicted = predictBallXAtY(
+                        ballX,
+                        ballY,
+                        ballVx,
+                        ballVy,
+                        CAT2_RACKET_Y - RACKET_HEAD_OFFSET,
+                    )
+                    val effectiveError = config.cat2Error / cat.stats.precision
+                    val error = (random.nextFloat() * 2f - 1f) * effectiveError * 450f
+                    predicted + error
+                }
+                uiState.phase == MatchPhase.PLAYING && ballVisible && ballVy < 0f -> {
+                    WORLD_W / 2f + sin(time * 1.4f + 1.7f) * 50f
+                }
+                else -> WORLD_W / 2f
+            }
+            cat2TargetX = target.coerceIn(
+                COURT_LEFT + half + 10f,
+                COURT_RIGHT - half - 10f,
+            )
+        }
+
+        val maxSpeed = config.cat2Speed * cat.stats.speed
+        val prevX = racketX
+        racketX += (cat2TargetX - racketX).coerceIn(-maxSpeed * step, maxSpeed * step)
+        racketX = racketX.coerceIn(COURT_LEFT + half + 10f, COURT_RIGHT - half - 10f)
+        racketY += (CAT2_RACKET_Y - racketY).coerceIn(-maxSpeed * step, maxSpeed * step)
         val rawVx = (racketX - prevX) / step
         racketVx += (rawVx - racketVx) * 0.5f
         racketTilt = (racketVx * 0.012f).coerceIn(-14f, 14f)
@@ -330,6 +387,11 @@ class GameEngine(
     }
 
     private fun checkRacketCollision() {
+        val bottomCat = config.cat2
+        if (bottomCat != null) {
+            checkBottomCatCollision(bottomCat)
+            return
+        }
         val headX = racketX
         val headY = racketY - RACKET_HEAD_OFFSET
         val dx = ballX - headX
@@ -355,6 +417,41 @@ class GameEngine(
         onHaptic(HapticKind.LIGHT)
         shakeTime = 0.08f
         shakeStrength = 3f
+    }
+
+    private fun checkBottomCatCollision(cat: Cat) {
+        val hitRadius = CAT_RACKET_HIT_RADIUS * cat.stats.size
+        val headX = racketX
+        val headY = racketY - RACKET_HEAD_OFFSET
+        val dx = ballX - headX
+        val dy = ballY - headY
+        val hitDist = hitRadius + BALL_RADIUS
+        if (dx * dx + dy * dy > hitDist * hitDist) return
+
+        racketHitFlash = 0.25f
+        bottomCatHitFlash = 0.25f
+        hitCooldown = 0.09f
+        val offset = ((ballX - headX) / hitRadius).coerceIn(-1f, 1f)
+        val effectiveError = config.cat2Error / cat.stats.precision
+        val error = (random.nextFloat() * 2f - 1f) * effectiveError
+        val angle = (offset * 0.85f + error).coerceIn(-1.0f, 1.0f)
+        val currentSpeed = hypot(ballVx, ballVy)
+        val speed = (currentSpeed * 1.015f + 8f)
+            .coerceAtMost(config.ballSpeed * MAX_BALL_SPEED_MULTIPLIER)
+        ballVx = sin(angle) * speed
+        ballVy = -cos(angle) * speed
+        ballY = headY - hitRadius - BALL_RADIUS - 2f
+        ballX = ballX.coerceIn(COURT_LEFT + BALL_RADIUS, COURT_RIGHT - BALL_RADIUS)
+
+        spawnBurst(ballX, ballY, cat.tint ?: Color(0xFFFFD45C), 8)
+        onSound(SoundEvent.CAT_HIT)
+        if (meowCooldown <= 0f) {
+            onSound(SoundEvent.MEOW)
+            meowCooldown = 1.5f
+        }
+        onHaptic(HapticKind.LIGHT)
+        shakeTime = 0.06f
+        shakeStrength = 2.5f
     }
 
     private fun checkCatCollision() {
@@ -400,7 +497,7 @@ class GameEngine(
         shakeStrength = 7f
 
         val scorerColor = if (winner == Winner.PLAYER) {
-            Color(0xFFC6F06A)
+            config.cat2?.tint ?: Color(0xFFC6F06A)
         } else {
             config.cat.tint ?: Color(0xFFFFB86B)
         }
