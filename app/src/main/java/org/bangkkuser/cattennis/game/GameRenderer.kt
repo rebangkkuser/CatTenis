@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import org.bangkkuser.cattennis.GameAssets
@@ -22,7 +23,12 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
 
-fun DrawScope.drawGame(engine: GameEngine, assets: GameAssets) {
+fun DrawScope.drawGame(
+    engine: GameEngine,
+    assets: GameAssets,
+    topSpeech: String? = null,
+    bottomSpeech: String? = null,
+) {
     val scale = min(size.width / WORLD_W, size.height / WORLD_H)
     val offsetX = (size.width - WORLD_W * scale) / 2f
     val offsetY = (size.height - WORLD_H * scale) / 2f
@@ -33,11 +39,16 @@ fun DrawScope.drawGame(engine: GameEngine, assets: GameAssets) {
         translate(offsetX, offsetY)
         scale(scale, scale, pivot = Offset.Zero)
     }) {
-        drawWorld(engine, assets)
+        drawWorld(engine, assets, topSpeech, bottomSpeech)
     }
 }
 
-private fun DrawScope.drawWorld(engine: GameEngine, assets: GameAssets) {
+private fun DrawScope.drawWorld(
+    engine: GameEngine,
+    assets: GameAssets,
+    topSpeech: String?,
+    bottomSpeech: String?,
+) {
     val scenario = engine.config.scenario
     drawRect(scenario.outerColor, Offset.Zero, Size(WORLD_W, WORLD_H))
     drawScenarioBackground(engine, scenario)
@@ -64,6 +75,140 @@ private fun DrawScope.drawWorld(engine: GameEngine, assets: GameAssets) {
         drawBall(engine, assets, scenario)
         drawParticles(engine)
     }
+
+    drawSpeechBubbles(engine, topSpeech, bottomSpeech)
+}
+
+private fun DrawScope.drawSpeechBubbles(
+    engine: GameEngine,
+    topSpeech: String?,
+    bottomSpeech: String?,
+) {
+    if (topSpeech != null) {
+        val size = CAT_BASE_SIZE * engine.config.cat.stats.size
+        drawSpeechBubble(
+            text = topSpeech,
+            catX = engine.catX,
+            centerY = engine.catY + size * 0.34f,
+            catSize = size,
+        )
+    }
+    val bottomCat = engine.config.cat2
+    if (bottomSpeech != null && bottomCat != null) {
+        val size = CAT_BASE_SIZE * bottomCat.stats.size
+        drawSpeechBubble(
+            text = bottomSpeech,
+            catX = engine.racketX,
+            centerY = CAT2_Y - size * 0.05f,
+            catSize = size,
+        )
+    }
+}
+
+private fun DrawScope.drawSpeechBubble(
+    text: String,
+    catX: Float,
+    centerY: Float,
+    catSize: Float,
+) {
+    val textPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        color = android.graphics.Color.rgb(26, 29, 34)
+        textSize = 30f
+        typeface = android.graphics.Typeface.create(
+            android.graphics.Typeface.DEFAULT,
+            android.graphics.Typeface.BOLD,
+        )
+    }
+    val padding = 22f
+    val tailHeight = 22f
+    val gap = 6f
+    val halfCat = catSize * 0.5f
+    val rightSpace = COURT_RIGHT - 10f - (catX + halfCat + tailHeight + gap)
+    val leftSpace = (catX - halfCat - tailHeight - gap) - (COURT_LEFT + 10f)
+    val placeRight = rightSpace >= leftSpace
+    val available = (if (placeRight) rightSpace else leftSpace).coerceAtLeast(120f)
+    val maxTextWidth = (min(360f, available) - padding * 2f).coerceAtLeast(110f)
+    val lines = wrapSpeechText(text, textPaint, maxTextWidth)
+    val maxLineWidth = lines.maxOfOrNull { textPaint.measureText(it) } ?: 0f
+    val bubbleWidth = maxLineWidth + padding * 2f
+    val metrics = textPaint.fontMetrics
+    val lineHeight = metrics.descent - metrics.ascent + 6f
+    val bubbleHeight = lineHeight * lines.size + padding * 2f - 6f
+    val centerYClamped = centerY.coerceIn(
+        COURT_TOP + bubbleHeight / 2f + 8f,
+        COURT_BOTTOM - bubbleHeight / 2f - 8f,
+    )
+    val top = centerYClamped - bubbleHeight / 2f
+    val left = if (placeRight) {
+        (catX + halfCat + tailHeight + gap).coerceAtMost(COURT_RIGHT - 10f - bubbleWidth)
+    } else {
+        (catX - halfCat - tailHeight - gap - bubbleWidth).coerceAtLeast(COURT_LEFT + 10f)
+    }
+    val right = left + bubbleWidth
+    val bottom = top + bubbleHeight
+
+    val fillPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        color = android.graphics.Color.argb(246, 255, 253, 245)
+        style = android.graphics.Paint.Style.FILL
+    }
+    val strokePaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        color = android.graphics.Color.rgb(26, 29, 34)
+        style = android.graphics.Paint.Style.STROKE
+        strokeWidth = 4f
+    }
+    val canvas = drawContext.canvas.nativeCanvas
+    val rect = android.graphics.RectF(left, top, right, bottom)
+    canvas.drawRoundRect(rect, 24f, 24f, fillPaint)
+    canvas.drawRoundRect(rect, 24f, 24f, strokePaint)
+
+    val tail = android.graphics.Path()
+    if (placeRight) {
+        tail.moveTo(left, centerYClamped - 13f)
+        tail.lineTo(left - tailHeight, centerYClamped)
+        tail.lineTo(left, centerYClamped + 13f)
+    } else {
+        tail.moveTo(right, centerYClamped - 13f)
+        tail.lineTo(right + tailHeight, centerYClamped)
+        tail.lineTo(right, centerYClamped + 13f)
+    }
+    tail.close()
+    canvas.drawPath(tail, fillPaint)
+    canvas.drawPath(tail, strokePaint)
+    canvas.drawLine(
+        if (placeRight) left else right,
+        centerYClamped - 12f,
+        if (placeRight) left else right,
+        centerYClamped + 12f,
+        fillPaint,
+    )
+
+    var baseline = top + padding - metrics.ascent
+    for (line in lines) {
+        canvas.drawText(line, left + padding, baseline, textPaint)
+        baseline += lineHeight
+    }
+}
+
+private fun wrapSpeechText(
+    text: String,
+    paint: android.graphics.Paint,
+    maxWidth: Float,
+): List<String> {
+    val words = text.split(" ").filter { it.isNotEmpty() }
+    if (words.isEmpty()) return listOf("")
+    val lines = mutableListOf<String>()
+    var current = ""
+    for (word in words) {
+        val candidate = if (current.isEmpty()) word else "$current $word"
+        if (current.isNotEmpty() && paint.measureText(candidate) > maxWidth) {
+            lines.add(current)
+            current = word
+        } else {
+            current = candidate
+        }
+    }
+    if (current.isNotEmpty()) lines.add(current)
+    return lines
 }
 
 private fun DrawScope.drawScenarioBackground(engine: GameEngine, scenario: ScenarioId) {

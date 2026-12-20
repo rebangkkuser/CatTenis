@@ -27,6 +27,8 @@ data class GameUiState(
     val banner: PointBanner? = null,
     val winner: Winner? = null,
     val targetPoints: Int = 0,
+    val catSpeech: CatSpeech? = null,
+    val cat2Speech: CatSpeech? = null,
 )
 
 class Particle(
@@ -99,6 +101,10 @@ class GameEngine(
     private var targetCatRacketY = CAT_RACKET_Y
     private var cat2ReactionTimer = 0f
     private var cat2TargetX = WORLD_W / 2f
+    private var catSpeechTimer = 0f
+    private var cat2SpeechTimer = 0f
+    private var speechCooldown = 0f
+    private var rallyHits = 0
 
     init {
         if (config.cat2 != null) {
@@ -119,6 +125,19 @@ class GameEngine(
         hitCooldown = (hitCooldown - step).coerceAtLeast(0f)
         bounceCooldown = (bounceCooldown - step).coerceAtLeast(0f)
         meowCooldown = (meowCooldown - step).coerceAtLeast(0f)
+        speechCooldown = (speechCooldown - step).coerceAtLeast(0f)
+        if (catSpeechTimer > 0f) {
+            catSpeechTimer -= step
+            if (catSpeechTimer <= 0f && uiState.catSpeech != null) {
+                updateUi(catSpeech = null)
+            }
+        }
+        if (cat2SpeechTimer > 0f) {
+            cat2SpeechTimer -= step
+            if (cat2SpeechTimer <= 0f && uiState.cat2Speech != null) {
+                updateUi(cat2Speech = null)
+            }
+        }
         if (shakeTime > 0f) shakeTime = (shakeTime - step).coerceAtLeast(0f)
 
         if (goTimer > 0f) {
@@ -187,6 +206,8 @@ class GameEngine(
         showGo: Boolean = uiState.showGo,
         banner: PointBanner? = uiState.banner,
         winner: Winner? = uiState.winner,
+        catSpeech: CatSpeech? = uiState.catSpeech,
+        cat2Speech: CatSpeech? = uiState.cat2Speech,
     ) {
         uiState = GameUiState(
             playerScore = playerScore,
@@ -197,7 +218,42 @@ class GameEngine(
             banner = banner,
             winner = winner,
             targetPoints = config.targetPoints,
+            catSpeech = catSpeech,
+            cat2Speech = cat2Speech,
         )
+    }
+
+    private fun catSay(speech: CatSpeech, duration: Float = 1.8f) {
+        catSpeechTimer = duration
+        if (uiState.catSpeech != speech) updateUi(catSpeech = speech)
+    }
+
+    private fun cat2Say(speech: CatSpeech, duration: Float = 1.8f) {
+        cat2SpeechTimer = duration
+        if (uiState.cat2Speech != speech) updateUi(cat2Speech = speech)
+    }
+
+    private fun registerRallyHit(hitterIsTopCat: Boolean) {
+        rallyHits++
+        if (uiState.phase != MatchPhase.PLAYING) return
+        if (rallyHits == 8) {
+            speechCooldown = 2.6f
+            if (hitterIsTopCat && config.cat2 != null) {
+                cat2Say(CatSpeech.RALLY, 1.9f)
+            } else {
+                catSay(CatSpeech.RALLY, 1.9f)
+            }
+            return
+        }
+        if (speechCooldown > 0f) return
+        val praise = if (random.nextBoolean()) CatSpeech.GREAT_SHOT else CatSpeech.NICE_RETURN
+        if (hitterIsTopCat) {
+            if (config.cat2 == null) return
+            cat2Say(praise, 1.7f)
+        } else {
+            catSay(praise, 1.7f)
+        }
+        speechCooldown = 3.2f
     }
 
     private fun updateCountdown(step: Float) {
@@ -207,6 +263,8 @@ class GameEngine(
             launchServe()
             updateUi(phase = MatchPhase.PLAYING, countdown = null, showGo = true, banner = null)
             goTimer = 0.55f
+            speechCooldown = 1.0f
+            catSay(CatSpeech.READY, 1.3f)
             return
         }
         val number = ceil(phaseTimer).toInt().coerceAtLeast(1)
@@ -415,6 +473,7 @@ class GameEngine(
         spawnBurst(ballX, ballY, Color(0xFFC6F06A), 10)
         onSound(SoundEvent.RACKET_HIT)
         onHaptic(HapticKind.LIGHT)
+        registerRallyHit(hitterIsTopCat = false)
         shakeTime = 0.08f
         shakeStrength = 3f
     }
@@ -450,6 +509,7 @@ class GameEngine(
             meowCooldown = 1.5f
         }
         onHaptic(HapticKind.LIGHT)
+        registerRallyHit(hitterIsTopCat = false)
         shakeTime = 0.06f
         shakeStrength = 2.5f
     }
@@ -485,6 +545,7 @@ class GameEngine(
             meowCooldown = 1.5f
         }
         onHaptic(HapticKind.LIGHT)
+        registerRallyHit(hitterIsTopCat = true)
         shakeTime = 0.06f
         shakeStrength = 2.5f
     }
@@ -534,6 +595,17 @@ class GameEngine(
                 countdown = null,
                 showGo = false,
             )
+            if (winner == Winner.PLAYER) {
+                if (config.cat2 != null) {
+                    cat2Say(CatSpeech.POINT_WON, 1.15f)
+                    catSay(CatSpeech.POINT_LOST, 1.15f)
+                } else {
+                    catSay(CatSpeech.POINT_LOST, 1.15f)
+                }
+            } else {
+                catSay(CatSpeech.POINT_WON, 1.15f)
+                if (config.cat2 != null) cat2Say(CatSpeech.POINT_LOST, 1.15f)
+            }
         }
     }
 
@@ -545,6 +617,8 @@ class GameEngine(
             showGo = false,
             banner = null,
         )
+        catSay(CatSpeech.GOOD_GAME, 2.4f)
+        if (config.cat2 != null) cat2Say(CatSpeech.GOOD_GAME, 2.4f)
         onSound(if (winner == Winner.PLAYER) SoundEvent.WIN else SoundEvent.LOSE)
         onHaptic(HapticKind.STRONG)
         spawnBurst(
@@ -556,6 +630,7 @@ class GameEngine(
     }
 
     private fun launchServe() {
+        rallyHits = 0
         ballX = WORLD_W / 2f
         ballY = NET_Y
         val speed = config.ballSpeed

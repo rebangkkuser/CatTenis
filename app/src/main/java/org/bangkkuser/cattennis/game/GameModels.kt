@@ -61,6 +61,16 @@ enum class ScenarioId(
 
 enum class CatAccessory { NONE, BOW, STRIPES, VR_HEADSET, CROWN, ANTENNA }
 
+enum class CatSpeech(@StringRes val textRes: Int) {
+    READY(R.string.cat_speech_ready),
+    GREAT_SHOT(R.string.cat_speech_great_shot),
+    NICE_RETURN(R.string.cat_speech_nice_return),
+    RALLY(R.string.cat_speech_rally),
+    POINT_WON(R.string.cat_speech_point_won),
+    POINT_LOST(R.string.cat_speech_point_lost),
+    GOOD_GAME(R.string.cat_speech_good_game),
+}
+
 enum class RacketSkin(
     @StringRes val nameRes: Int,
     val fileName: String,

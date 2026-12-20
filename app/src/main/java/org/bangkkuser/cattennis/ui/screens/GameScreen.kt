@@ -118,6 +118,8 @@ fun GameScreen(
     }
 
     val ui = engine.uiState
+    val topSpeechText = ui.catSpeech?.let { stringResource(it.textRes) }
+    val bottomSpeechText = ui.cat2Speech?.let { stringResource(it.textRes) }
 
     LaunchedEffect(ui.winner, config.levelIndex, engine) {
         val winner = ui.winner
@@ -172,7 +174,7 @@ fun GameScreen(
                 },
         ) {
             frameTick.longValue
-            drawGame(engine, assets)
+            drawGame(engine, assets, topSpeechText, bottomSpeechText)
         }
 
         GameHud(

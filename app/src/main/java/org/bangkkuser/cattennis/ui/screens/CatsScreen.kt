@@ -24,9 +24,14 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,6 +45,7 @@ import org.bangkkuser.cattennis.game.Cat
 import org.bangkkuser.cattennis.game.Cats
 import org.bangkkuser.cattennis.game.isBossLocked
 import org.bangkkuser.cattennis.ui.components.CatImage
+import org.bangkkuser.cattennis.ui.components.CatTalkDialog
 import org.bangkkuser.cattennis.ui.components.ScreenHeader
 import org.bangkkuser.cattennis.ui.components.StatBar
 import org.bangkkuser.cattennis.ui.components.rememberClick
@@ -50,6 +56,8 @@ fun CatsScreen(
     onBack: () -> Unit,
     onChallenge: (Cat) -> Unit,
 ) {
+    var talkingCat by remember { mutableStateOf<Cat?>(null) }
+
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { innerPadding ->
         Column(
             modifier = Modifier
@@ -71,11 +79,19 @@ fun CatsScreen(
                         cat = cat,
                         locked = cat.isBossLocked(prefs.unlockedIndex),
                         friendlyPoints = prefs.friendlyPoints,
+                        onTalk = { talkingCat = cat },
                         onChallenge = { onChallenge(cat) },
                     )
                 }
             }
         }
+    }
+
+    talkingCat?.let { cat ->
+        CatTalkDialog(
+            cat = cat,
+            onDismiss = { talkingCat = null },
+        )
     }
 }
 
@@ -84,6 +100,7 @@ private fun CatCard(
     cat: Cat,
     locked: Boolean,
     friendlyPoints: Int,
+    onTalk: () -> Unit,
     onChallenge: () -> Unit,
 ) {
     val click = rememberClick()
@@ -173,17 +190,44 @@ private fun CatCard(
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.error,
                     )
-                } else {
-                    FilledTonalButton(
+                    Spacer(Modifier.height(8.dp))
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    OutlinedButton(
                         onClick = {
                             click()
-                            onChallenge()
+                            onTalk()
                         },
+                        modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(16.dp),
-                        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                     ) {
-                        Text(stringResource(R.string.challenge))
+                        Text(
+                            text = stringResource(R.string.cat_talk),
+                            maxLines = 1,
+                        )
                     }
+                    if (!locked) {
+                        FilledTonalButton(
+                            onClick = {
+                                click()
+                                onChallenge()
+                            },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(16.dp),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.challenge),
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
+                if (!locked) {
                     Spacer(Modifier.height(4.dp))
                     Text(
                         text = stringResource(R.string.cat_friendly_note_points, friendlyPoints),

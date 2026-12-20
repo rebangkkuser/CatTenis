@@ -8,7 +8,8 @@ Você controla uma raquete e enfrenta gatos tenistas com habilidades diferentes.
 - Raquete com movimento livre (X e Y) na metade inferior da quadra, controlada pelo toque.
 - 15 níveis com dificuldade progressiva e tela especial de final de campanha.
 - 10 gatos adversários: Bolinha, Mimi, Tigrão, Luna (com visor VR), Nuvem, Zeca, Byte, Fumaça, o chefe Rei e a chefe final Estrela.
-- Modo MultiCats (desafios amistosos) com pontos configuráveis (3, 5 ou 7) e chefes bloqueados até vencer os níveis 7 e 14.
+- Modo MultiCats (desafios amistosos) com pontos configuráveis (3, 5 ou 7), chefes bloqueados até vencer os níveis 7 e 14 e botão **Dialogar** para conversar com cada gato.
+- Falas dos gatos durante as partidas, com balões de fala para elogios, reações a pontos, rallies e fim de jogo.
 - Modo Cat vs Cat: escolha dois gatos e assista à partida entre eles, controlada pela IA.
 - 4 cenários: Saibro, Grama, Rápida e Noite, com opção "Automático" ou escolha manual.
 - Raquete para todos os gatos e 6 estilos de raquete para o jogador (Clássica, Lima, Pôr do Sol, Chiclete, Real e Dourada).
