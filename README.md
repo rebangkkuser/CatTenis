@@ -6,18 +6,19 @@ Você controla uma raquete e enfrenta gatos tenistas com habilidades diferentes.
 ## Funcionalidades
 
 - Raquete com movimento livre (X e Y) na metade inferior da quadra, controlada pelo toque.
-- 8 níveis com dificuldade progressiva.
-- 5 gatos adversários: Bolinha, Mimi, Tigrão, Luna e o chefe Rei.
-- Modo MultiCats (desafios amistosos) com o Rei bloqueado até vencer o nível 8.
+- 15 níveis com dificuldade progressiva e tela especial de final de campanha.
+- 10 gatos adversários: Bolinha, Mimi, Tigrão, Luna (com visor VR), Nuvem, Zeca, Byte, Fumaça, o chefe Rei e a chefe final Estrela.
+- Modo MultiCats (desafios amistosos) com pontos configuráveis (3, 5 ou 7) e chefes bloqueados até vencer os níveis 7 e 14.
+- Modo Cat vs Cat: escolha dois gatos e assista à partida entre eles, controlada pela IA.
 - 4 cenários: Saibro, Grama, Rápida e Noite, com opção "Automático" ou escolha manual.
 - Raquete para todos os gatos e 6 estilos de raquete para o jogador (Clássica, Lima, Pôr do Sol, Chiclete, Real e Dourada).
 - Partida de exemplo em que o jogador controla as duas raquetes: metade superior move a raquete do gato e a metade inferior move a sua.
 - Placar simples: primeiro a atingir a pontuação alvo vence.
 - Efeitos sonoros gerados por código (raquete, bola, rede, miado, ponto, vitória/derrota) com opção de mudo.
 - Vibração/háptica com opção de desligar.
-- Progresso, configurações e cenário salvos localmente.
-- Exportação e importação de dados (progresso e configurações) em JSON.
-- Idiomas: Inglês (padrão), Português do Brasil (`pt-BR`) e Português de Portugal (`pt-PT`).
+- Progresso, configurações, cenário e estatísticas locais (partidas, vitórias, derrotas, aproveitamento e pontos) salvos no dispositivo.
+- Exportação de dados (progresso, configurações e estatísticas) em JSON ou XML e importação automática dos dois formatos.
+- Idiomas no app: Automático (segue o dispositivo), English, Português do Brasil (`pt-BR`) e Português de Portugal (`pt-PT`).
 - Tela Sobre com créditos a **rebangkkuser** e licença GPL-3.0.
 
 ## Controles
